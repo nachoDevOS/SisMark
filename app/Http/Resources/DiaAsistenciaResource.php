@@ -86,13 +86,29 @@ class DiaAsistenciaResource extends JsonResource
             'falta' => ProcesadorAsistencia::FALTAS[$bloque['estado']] ?? '',
             'permanencia' => ProcesadorAsistencia::duracion($bloque['permanencia']),
             'computado' => ProcesadorAsistencia::duracion($bloque['computado']),
-            'licencia' => $licencia instanceof Licencia ? [
-                'motivo' => $licencia->motivo ?: null,
-                'entrada' => $licencia->lEntra?->format('H:i'),
-                'salida' => $licencia->lSale?->format('H:i'),
-                'horarioCompleto' => (bool) $licencia->tCompleto,
-                'conGoceDeHaberes' => (bool) $licencia->goceHaberes,
-            ] : null,
+            'licencia' => $licencia instanceof Licencia ? $this->licencia($licencia) : null,
+            // Todas las del horario: pueden ser varias parciales, y el reporte
+            // impreso lleva un renglón por cada una. `licencia` es solo la primera.
+            'licencias' => collect($bloque['licencias'])
+                ->map($this->licencia(...))
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
+     * Una licencia del bloque, con lo que hace falta para pintarla.
+     *
+     * @return array{motivo: ?string, entrada: ?string, salida: ?string, horarioCompleto: bool, conGoceDeHaberes: bool}
+     */
+    private function licencia(Licencia $licencia): array
+    {
+        return [
+            'motivo' => $licencia->motivo ?: null,
+            'entrada' => $licencia->lEntra?->format('H:i'),
+            'salida' => $licencia->lSale?->format('H:i'),
+            'horarioCompleto' => (bool) $licencia->tCompleto,
+            'conGoceDeHaberes' => (bool) $licencia->goceHaberes,
         ];
     }
 }

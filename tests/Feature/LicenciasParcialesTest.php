@@ -4,6 +4,7 @@ use App\Models\AsignacionHorario;
 use App\Models\Asistencia;
 use App\Models\Horario;
 use App\Models\Licencia;
+use App\Models\SistemaExterno;
 use App\Services\ProcesadorAsistencia as P;
 use App\Services\RegistroLicencia;
 use Illuminate\Support\Carbon;
@@ -146,6 +147,40 @@ test('con entrada y salida marcadas, dos licencias en el medio descuentan solo s
         ->and($bloque['salidaExigida'])->toBeTrue()
         ->and($bloque['licenciado'])->toBe(2 * 3600)
         ->and($bloque['computado'])->toBe($bloque['esperado']);
+});
+
+test('la API manda todas las licencias del horario, como el reporte impreso', function (): void {
+    licenciaParcial($this->horario, '10:00', '11:00');
+    licenciaParcial($this->horario, '13:00', '14:00');
+    marcarEl19('07:58', '16:03');
+
+    $mamore = SistemaExterno::create(['slug' => 'mamore', 'nombre' => 'Mamoré', 'activo' => true]);
+
+    $respuesta = $this->withToken($mamore->createToken('mamore', ['asistencia:read'])->plainTextToken)
+        ->getJson('/api/v1/funcionarios/111/asistencia?'.http_build_query([
+            'desde' => '2026-10-19',
+            'hasta' => '2026-10-19',
+            'contratos' => [['desde' => '2026-01-01']],
+        ]))
+        ->assertSuccessful();
+
+    expect(array_column($respuesta->json('data.0.bloques.0.licencias'), 'entrada'))->toBe(['10:00', '13:00'])
+        ->and(array_column($respuesta->json('data.0.bloques.0.licencias'), 'salida'))->toBe(['11:00', '14:00'])
+        ->and($respuesta->json('data.0.bloques.0.licencia.entrada'))->toBe('10:00');
+});
+
+test('un horario sin licencias manda la lista vacía', function (): void {
+    $mamore = SistemaExterno::create(['slug' => 'mamore', 'nombre' => 'Mamoré', 'activo' => true]);
+
+    $this->withToken($mamore->createToken('mamore', ['asistencia:read'])->plainTextToken)
+        ->getJson('/api/v1/funcionarios/111/asistencia?'.http_build_query([
+            'desde' => '2026-10-19',
+            'hasta' => '2026-10-19',
+            'contratos' => [['desde' => '2026-01-01']],
+        ]))
+        ->assertSuccessful()
+        ->assertJsonPath('data.0.bloques.0.licencias', [])
+        ->assertJsonPath('data.0.bloques.0.licencia', null);
 });
 
 test('el botón de la pantalla Licenciar se traba y dice «Guardando…» mientras envía', function (): void {
