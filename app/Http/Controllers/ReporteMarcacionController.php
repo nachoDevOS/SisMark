@@ -410,10 +410,11 @@ class ReporteMarcacionController extends Controller
         $hasta = (string) $request->query('hasta', now()->toDateString());
         $tipo = (string) $request->query('tipo', '');
 
-        // Las marcaciones se cruzan por CI: la ficha puede venir de Mamoré, que
-        // no tiene relación con la tabla local de asistencia.
+        // Las marcaciones se cruzan por `pinReloj` contra la CI de la ficha: la
+        // ficha puede venir de Mamoré, que no tiene relación con la tabla local
+        // de asistencia.
         $marcaciones = Asistencia::query()
-            ->where('ci', $persona['ci'])
+            ->where('pinReloj', $persona['ci'])
             ->enRango($desde, $hasta)
             ->when($tipo !== '', fn (Builder $query) => $query->where('tipo', $tipo))
             ->orderBy('fecha')

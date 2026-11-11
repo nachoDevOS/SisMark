@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  * del SIA: el horario asignado a un funcionario en un rango de fechas.
  *
  * Conexión por defecto, con id propio, timestamps y eliminación lógica. El
- * carnet vive en `ci` (en el SIA era IdPersona). El horario va por la FK
+ * número del reloj vive en `pinReloj` (en el SIA era IdPersona). El horario va por la FK
  * `horario_id` → `horarios.id`. `idHorario` (código del SIA) ya no se escribe:
  * solo lo tienen las filas migradas, como dato histórico.
  *
@@ -39,7 +39,7 @@ class AsignacionHorario extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'ci',
+        'pinReloj',
         'idHorario',
         'horario_id',
         'asignacion_turno_id',
@@ -95,7 +95,7 @@ class AsignacionHorario extends Model
 
     public function persona(): BelongsTo
     {
-        return $this->belongsTo(Persona::class, 'ci', 'ci');
+        return $this->belongsTo(Persona::class, 'pinReloj', 'ci');
     }
 
     /**
@@ -135,7 +135,7 @@ class AsignacionHorario extends Model
         return static::query()
             ->vigenteEn($fecha)
             ->distinct()
-            ->pluck('ci')
+            ->pluck('pinReloj')
             ->map(fn (string $ci): string => trim($ci))
             ->unique()
             ->values()
@@ -156,10 +156,10 @@ class AsignacionHorario extends Model
         }
 
         return static::query()
-            ->whereIn('ci', $cis)
-            ->groupBy('ci')
-            ->selectRaw('ci, max(hasta) as ultimo')
-            ->pluck('ultimo', 'ci')
+            ->whereIn('pinReloj', $cis)
+            ->groupBy('pinReloj')
+            ->selectRaw('pinReloj, max(hasta) as ultimo')
+            ->pluck('ultimo', 'pinReloj')
             ->mapWithKeys(fn (string $ultimo, string $ci): array => [trim($ci) => Carbon::parse($ultimo)])
             ->all();
     }
@@ -201,7 +201,7 @@ class AsignacionHorario extends Model
             ->select('asignacion_horarios.desde', 'asignacion_horarios.hasta')
             ->join('horarios', 'horarios.id', '=', 'asignacion_horarios.horario_id')
             ->whereNull('horarios.deleted_at')
-            ->where('asignacion_horarios.ci', $ci)
+            ->where('asignacion_horarios.pinReloj', $ci)
             ->unless($incluirVencidas, fn (Builder $sub) => $sub->where('asignacion_horarios.hasta', '>=', $hoy))
             ->groupBy('asignacion_horarios.desde', 'asignacion_horarios.hasta')
             ->orderByRaw('CASE WHEN asignacion_horarios.hasta >= ? THEN 0 ELSE 1 END', [$hoy])
@@ -231,7 +231,7 @@ class AsignacionHorario extends Model
             ->join('horarios', 'horarios.id', '=', 'asignacion_horarios.horario_id')
             // El join saltea el borrado lógico de horarios: hay que excluirlos a mano.
             ->whereNull('horarios.deleted_at')
-            ->where('asignacion_horarios.ci', $ci)
+            ->where('asignacion_horarios.pinReloj', $ci)
             ->unless($incluirVencidas, fn (Builder $sub) => $sub->where('asignacion_horarios.hasta', '>=', $hoy))
             ->orderByRaw('CASE WHEN asignacion_horarios.hasta >= ? THEN 0 ELSE 1 END', [$hoy])
             ->orderByDesc('asignacion_horarios.desde')

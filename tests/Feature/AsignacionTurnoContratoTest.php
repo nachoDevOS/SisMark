@@ -241,7 +241,7 @@ function heredadosDe111(array $periodos): void
     foreach ($periodos as [$desde, $hasta]) {
         foreach (test()->turno->horarios as $horario) {
             AsignacionHorario::factory()->create([
-                'ci' => '111', 'horario_id' => $horario->id,
+                'pinReloj' => '111', 'horario_id' => $horario->id,
                 'desde' => $desde, 'hasta' => $hasta,
             ]);
         }
@@ -299,7 +299,7 @@ test('un fin de semana sin cubrir sí es tramo sin control para quien trabajaba 
     $sabado = horario(7, '08:00', '12:00');
 
     foreach ([['2026-01-01', '2026-03-27'], ['2026-03-30', '2026-06-30']] as [$desde, $hasta]) {
-        AsignacionHorario::factory()->create(['ci' => '111', 'horario_id' => $sabado->id, 'desde' => $desde, 'hasta' => $hasta]);
+        AsignacionHorario::factory()->create(['pinReloj' => '111', 'horario_id' => $sabado->id, 'desde' => $desde, 'hasta' => $hasta]);
     }
 
     expect(coberturaDel30())->toMatchArray(['estado' => 'parcial', 'libreDesde' => '2026-03-28', 'libreHasta' => '2026-03-29']);
@@ -385,7 +385,7 @@ test('cada período de la solapa dice arriba su contrato y su turno, y abajo los
     asignarConContrato()->assertSessionHasNoErrors();
     asignarConContrato(['contrato_id' => 30, 'desde' => '2026-01-01', 'hasta' => '2026-06-30'])->assertSessionHasNoErrors();
     AsignacionHorario::factory()->create([
-        'ci' => '111', 'horario_id' => $this->turno->horarios->first()->id, 'desde' => '2025-03-01', 'hasta' => '2025-06-30',
+        'pinReloj' => '111', 'horario_id' => $this->turno->horarios->first()->id, 'desde' => '2025-03-01', 'hasta' => '2025-06-30',
     ]);
 
     $this->get(route('funcionarios.horarios.list', ['ci' => '111']))

@@ -5,7 +5,7 @@ use App\Models\Licencia;
 function licenciaDeFicha(string $estado): Licencia
 {
     return Licencia::factory()->create([
-        'ci' => '555', 'fecha' => '2026-10-12', 'estado' => $estado, 'tipo' => Licencia::TIPO_INSTITUCIONAL,
+        'pinReloj' => '555', 'fecha' => '2026-10-12', 'estado' => $estado, 'tipo' => Licencia::TIPO_INSTITUCIONAL,
     ]);
 }
 

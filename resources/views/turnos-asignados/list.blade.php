@@ -17,7 +17,7 @@
         </thead>
         {{-- Un tbody por asignación: al hacer clic se despliegan los horarios del turno. --}}
         @forelse ($asignaciones as $asignacion)
-            @php($ficha = $fichas[trim((string) $asignacion->ci)] ?? null)
+            @php($ficha = $fichas[trim((string) $asignacion->pinReloj)] ?? null)
             <tbody x-data="{ abierto: false }">
                 <tr x-on:click="abierto = ! abierto" style="cursor: pointer;" :aria-expanded="abierto">
                     <td>
@@ -36,7 +36,7 @@
                                     <span style="color: var(--muted); font-style: italic;">Sin persona</span>
                                 @endif
                                 <div class="ayuda">
-                                    CI {{ trim((string) $asignacion->ci) }}
+                                    CI {{ trim((string) $asignacion->pinReloj) }}
                                     @if (!empty($ficha['cargo']))
                                         · {{ $ficha['cargo'] }}
                                     @endif
@@ -63,7 +63,7 @@
                             @if ($asignacion->situacion !== 'vencida')
                                 @can('update', $asignacion)
                                     <x-boton-concluir :accion="route('turnos-asignados.concluir', $asignacion)"
-                                                      :mensaje="'Turno «'.$asignacion->turno?->nombre.'» de CI '.trim((string) $asignacion->ci).'.'" />
+                                                      :mensaje="'Turno «'.$asignacion->turno?->nombre.'» de CI '.trim((string) $asignacion->pinReloj).'.'" />
                                 @endcan
                             @endif
                             @can('delete', $asignacion)

@@ -14,13 +14,13 @@ class MigrarAsignacionHorariosSia extends Command
 {
     /**
      * Mapa columna del SIA (PascalCase) → columna local (camelCase). El carnet
-     * IdPersona pasa a `ci`; IdTurno se conserva como `idHorario`. La FK `horario_id`
+     * IdPersona pasa a `pinReloj`; IdTurno se conserva como `idHorario`. La FK `horario_id`
      * no viene del SIA: se resuelve cruzando idHorario contra `horarios` (ver handle()).
      *
      * @var array<string, string>
      */
     private const MAPA = [
-        'IdPersona' => 'ci',
+        'IdPersona' => 'pinReloj',
         'IdTurno' => 'idHorario',
         'Desde' => 'desde',
         'Hasta' => 'hasta',
@@ -32,11 +32,11 @@ class MigrarAsignacionHorariosSia extends Command
      *
      * @var list<string>
      */
-    private const CLAVE = ['ci', 'idHorario', 'desde'];
+    private const CLAVE = ['pinReloj', 'idHorario', 'desde'];
 
     /**
      * Copia las asignaciones del SIA a la tabla local `asignacion_horarios`.
-     * Idempotente (upsert por ci+idHorario+desde). Además de renombrar columnas,
+     * Idempotente (upsert por pinReloj+idHorario+desde). Además de renombrar columnas,
      * resuelve `horario_id` cruzando el idHorario de cada fila contra la tabla
      * local `horarios` (usa su id de MySQL). Por eso conviene migrar los horarios
      * antes; si un idHorario no cruza, horario_id queda null.

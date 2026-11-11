@@ -171,7 +171,7 @@ class CatalogoActividad
     private function licencia(Request $request): array
     {
         $licencia = $request->route('licencia');
-        $ci = $this->ci($licencia?->ci);
+        $ci = $this->ci($licencia?->pinReloj);
         $fecha = $this->fecha($licencia?->fecha);
 
         return $this->evento(Actividad::VER, "Abrió la licencia del {$fecha} de CI {$ci}", $ci);

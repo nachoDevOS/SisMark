@@ -145,7 +145,7 @@ test('una adenda que extiende no pisa los horarios del sistema anterior que vien
     $turno = turnoLunesAViernes();
     $asignacion = app(AsignadorTurnos::class)->asignar('111', $turno, Carbon::parse('2026-01-05'), Carbon::parse('2026-06-30'), 55);
     AsignacionHorario::factory()->create([
-        'ci' => '111', 'horario_id' => $turno->horarios->first()->id, 'desde' => '2026-09-01', 'hasta' => '2026-12-31',
+        'pinReloj' => '111', 'horario_id' => $turno->horarios->first()->id, 'desde' => '2026-09-01', 'hasta' => '2026-12-31',
     ]);
 
     $this->putJson('/api/v1/funcionarios/111/turnos', ['contratoId' => 55, 'desde' => '2026-01-05', 'hasta' => '2026-12-31'])
@@ -184,7 +184,7 @@ test('mover un contrato sin nada asignado le asigna el sugerido', function (): v
 test('un contrato anterior a los turnos mueve sus horarios sueltos', function (): void {
     $horario = horario(2);
     $heredado = AsignacionHorario::factory()->create([
-        'ci' => '111', 'horario_id' => $horario->id, 'contrato_id' => 55, 'desde' => '2026-01-01', 'hasta' => '2026-06-30',
+        'pinReloj' => '111', 'horario_id' => $horario->id, 'contrato_id' => 55, 'desde' => '2026-01-01', 'hasta' => '2026-06-30',
     ]);
 
     $this->putJson('/api/v1/funcionarios/111/turnos', ['contratoId' => 55, 'desde' => '2026-01-01', 'hasta' => '2026-12-31'])

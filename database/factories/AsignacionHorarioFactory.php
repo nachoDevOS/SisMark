@@ -17,7 +17,7 @@ class AsignacionHorarioFactory extends Factory
     public function definition(): array
     {
         return [
-            'ci' => (string) fake()->unique()->numberBetween(1000000, 9999999),
+            'pinReloj' => (string) fake()->unique()->numberBetween(1000000, 9999999),
             // El código del SIA sale del horario vinculado, para que el par
             // idHorario/horario_id sea coherente como en la migración real.
             'horario_id' => Horario::factory(),

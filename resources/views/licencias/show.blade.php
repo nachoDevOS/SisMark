@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('titulo', 'Licencia de ' . trim($licencia->ci))
+@section('titulo', 'Licencia de ' . trim($licencia->pinReloj))
 
 @php
     // Colores del estado, los mismos que usa el perfil del funcionario en Mamoré
@@ -25,7 +25,7 @@
         <div class="cabecera__titulo">
             <span class="cabecera__icono"><x-heroicon-o-clipboard-document-check /></span>
             <h1>
-                {{ $ficha['nombre'] ?? 'Funcionario sin ficha' }} · CI {{ trim((string) $licencia->ci) }}
+                {{ $ficha['nombre'] ?? 'Funcionario sin ficha' }} · CI {{ trim((string) $licencia->pinReloj) }}
             </h1>
         </div>
         <div class="acciones">
@@ -41,7 +41,7 @@
                                       : 'Se eliminan los '.$dias->count().' días de esta solicitud.'" />
                 @endif
             @endcan
-            <a href="{{ route('licencias.index', ['q' => trim((string) $licencia->ci)]) }}" class="btn btn--gris">
+            <a href="{{ route('licencias.index', ['q' => trim((string) $licencia->pinReloj)]) }}" class="btn btn--gris">
                 <x-heroicon-o-arrow-left />Volver
             </a>
         </div>

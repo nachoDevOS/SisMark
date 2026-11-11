@@ -69,8 +69,8 @@
                                      una, así se revisa sin volver a la tabla. --}}
                                 <input type="checkbox" class="lote-check" value="{{ $licencia->id }}"
                                        data-dias="{{ $dias }}"
-                                       data-nombre="{{ ($fichas[trim((string) $licencia->ci)]['nombre'] ?? null) ?: 'Sin persona' }}"
-                                       data-ci="{{ trim((string) $licencia->ci) }}"
+                                       data-nombre="{{ ($fichas[trim((string) $licencia->pinReloj)]['nombre'] ?? null) ?: 'Sin persona' }}"
+                                       data-ci="{{ trim((string) $licencia->pinReloj) }}"
                                        data-periodo="{{ $desde?->format('d/m/Y') }}{{ $unSoloDia ? '' : ' al '.$hasta?->format('d/m/Y') }}"
                                        data-alcance="{{ $licencia->tCompleto ? 'Horario completo' : ($licencia->lEntra?->format('H:i') ?? '—').' – '.($licencia->lSale?->format('H:i') ?? '—') }}"
                                        data-completo="{{ $licencia->tCompleto ? 1 : 0 }}"
@@ -96,7 +96,7 @@
                         </div>
                     </td>
                     <td>
-                        @php($ficha = $fichas[trim((string) $licencia->ci)] ?? null)
+                        @php($ficha = $fichas[trim((string) $licencia->pinReloj)] ?? null)
                         <div class="persona-celda">
                             {{-- La foto solo la tiene Mamoré; con el respaldo local
                                  (o sin ficha) queda el ícono genérico. --}}
@@ -110,7 +110,7 @@
                                     <span style="color: var(--muted); font-style: italic;">Sin persona</span>
                                 @endif
                                 <div class="ayuda">
-                                    CI {{ trim((string) $licencia->ci) }}
+                                    CI {{ trim((string) $licencia->pinReloj) }}
                                     @if (!empty($ficha['cargo']))
                                         · {{ $ficha['cargo'] }}
                                     @endif

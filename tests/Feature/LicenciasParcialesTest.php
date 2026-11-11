@@ -16,7 +16,7 @@ beforeEach(function (): void {
     $this->horario = horario(2, '08:00', '16:00');
 
     AsignacionHorario::factory()->create([
-        'ci' => '111', 'horario_id' => $this->horario->id,
+        'pinReloj' => '111', 'horario_id' => $this->horario->id,
         'desde' => '2026-01-01', 'hasta' => '2026-12-31',
     ]);
 });
@@ -24,7 +24,7 @@ beforeEach(function (): void {
 function licenciaParcial(Horario $horario, string $entra, string $sale): Licencia
 {
     return Licencia::factory()->porHoras($entra, $sale)->create([
-        'ci' => '111', 'fecha' => '2026-10-19', 'horario_id' => $horario->id, 'tipo' => Licencia::TIPO_INSTITUCIONAL,
+        'pinReloj' => '111', 'fecha' => '2026-10-19', 'horario_id' => $horario->id, 'tipo' => Licencia::TIPO_INSTITUCIONAL,
     ]);
 }
 
@@ -70,7 +70,7 @@ function bloqueDel19(): array
 function marcarEl19(string ...$horas): void
 {
     foreach ($horas as $hora) {
-        Asistencia::factory()->create(['ci' => '111', 'fecha' => '2026-10-19', 'hora' => "{$hora}:00"]);
+        Asistencia::factory()->create(['pinReloj' => '111', 'fecha' => '2026-10-19', 'hora' => "{$hora}:00"]);
     }
 }
 
@@ -78,7 +78,7 @@ test('otra licencia parcial del mismo día entra si no se pisa con la que ya hab
     licenciaParcial($this->horario, '12:00', '16:00');
 
     expect(anotarEl19('08:00', '12:00'))->toMatchArray(['creadas' => 1, 'existentes' => 0]);
-    expect(Licencia::where('ci', '111')->count())->toBe(2);
+    expect(Licencia::where('pinReloj', '111')->count())->toBe(2);
 });
 
 test('la que se pisa con una ya anotada no entra', function (?string $entra, ?string $sale): void {
@@ -92,7 +92,7 @@ test('la que se pisa con una ya anotada no entra', function (?string $entra, ?st
 
 test('nada entra sobre una licencia de horario completo', function (): void {
     Licencia::factory()->create([
-        'ci' => '111', 'fecha' => '2026-10-19', 'horario_id' => $this->horario->id, 'tipo' => Licencia::TIPO_INSTITUCIONAL,
+        'pinReloj' => '111', 'fecha' => '2026-10-19', 'horario_id' => $this->horario->id, 'tipo' => Licencia::TIPO_INSTITUCIONAL,
     ]);
 
     expect(anotarEl19('08:00', '09:00'))->toMatchArray(['creadas' => 0, 'existentes' => 1]);
@@ -194,7 +194,7 @@ test('el botón de la pantalla Licenciar se traba y dice «Guardando…» mientr
 test('lo que se anota desde SisMark nace pendiente y no justifica hasta aprobarse', function (): void {
     $conteo = anotarEl19('08:00', '12:00');
 
-    expect(Licencia::where('ci', '111')->pluck('estado')->all())->toBe([Licencia::PENDIENTE])
+    expect(Licencia::where('pinReloj', '111')->pluck('estado')->all())->toBe([Licencia::PENDIENTE])
         ->and(app(RegistroLicencia::class)->mensaje($conteo))->toContain('pendiente(s) de aprobación')
         ->and(bloqueDel19()['licencias'])->toBe([]);
 });

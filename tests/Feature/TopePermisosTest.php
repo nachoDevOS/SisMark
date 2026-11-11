@@ -15,7 +15,7 @@ beforeEach(function (): void {
 
     // 1 h 30 de permiso personal aprobado en octubre.
     Licencia::factory()->porHoras('08:00', '09:30')->create([
-        'ci' => '111', 'fecha' => '2026-10-10', 'tipo' => Licencia::TIPO_PERSONAL, 'estado' => Licencia::APROBADO,
+        'pinReloj' => '111', 'fecha' => '2026-10-10', 'tipo' => Licencia::TIPO_PERSONAL, 'estado' => Licencia::APROBADO,
     ]);
 
     $this->tope = app(TopePermisos::class);
@@ -62,10 +62,10 @@ test('un mes sin tope no frena ni muestra saldo', function (): void {
 
 test('las licencias institucionales y las de horario completo no descuentan', function (): void {
     Licencia::factory()->porHoras('10:00', '12:00')->create([
-        'ci' => '111', 'fecha' => '2026-10-11', 'tipo' => Licencia::TIPO_INSTITUCIONAL, 'estado' => Licencia::APROBADO,
+        'pinReloj' => '111', 'fecha' => '2026-10-11', 'tipo' => Licencia::TIPO_INSTITUCIONAL, 'estado' => Licencia::APROBADO,
     ]);
     Licencia::factory()->create([
-        'ci' => '111', 'fecha' => '2026-10-12', 'tipo' => Licencia::TIPO_PERSONAL, 'estado' => Licencia::APROBADO,
+        'pinReloj' => '111', 'fecha' => '2026-10-12', 'tipo' => Licencia::TIPO_PERSONAL, 'estado' => Licencia::APROBADO,
     ]);
 
     $saldo = $this->tope->saldo('111', Carbon::parse('2026-10-01'), Carbon::parse('2026-10-31'), [], null, null, []);

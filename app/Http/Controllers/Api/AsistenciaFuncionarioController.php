@@ -66,7 +66,7 @@ class AsistenciaFuncionarioController extends Controller
         [$ci, $desde, $hasta] = $this->parametros($request, $ci);
 
         $marcaciones = Asistencia::query()
-            ->where('ci', $ci)
+            ->where('pinReloj', $ci)
             ->enRango($desde, $hasta)
             ->orderBy('fecha')
             ->orderBy('hora')
@@ -168,7 +168,7 @@ class AsistenciaFuncionarioController extends Controller
         // columna: lo migrado del SIA va con `solicitud` en null y ahí cada
         // fila es su propia licencia.
         $delRango = Licencia::query()
-            ->where('ci', $ci)
+            ->where('pinReloj', $ci)
             ->whereDate('fecha', '>=', $desde)
             ->whereDate('fecha', '<=', $hasta)
             ->get(['id', 'solicitud']);
@@ -282,7 +282,7 @@ class AsistenciaFuncionarioController extends Controller
 
         // 404 y no 403: que el mensaje no confirme que existe una licencia
         // ajena con ese número.
-        if ($ci === '' || trim((string) $licencia->ci) !== $ci) {
+        if ($ci === '' || trim((string) $licencia->pinReloj) !== $ci) {
             return response()->json(['message' => 'La licencia no existe.'], 404);
         }
 
@@ -331,7 +331,7 @@ class AsistenciaFuncionarioController extends Controller
     {
         $ci = trim($ci);
 
-        if ($ci === '' || trim((string) $licencia->ci) !== $ci) {
+        if ($ci === '' || trim((string) $licencia->pinReloj) !== $ci) {
             // 404 y no 403: que el mensaje no confirme que la licencia existe
             // pero es de otra persona.
             return response()->json(['message' => 'La licencia no existe.'], 404);

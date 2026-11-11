@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Auth;
  * puso el dedo. Que `personas` esté desactualizada —un ingreso reciente que
  * todavía no se migró del SIA— es problema del padrón, y descartar la marca por
  * eso la pierde para siempre en cuanto se limpia el buffer del equipo. La tabla
- * ya admite marcaciones huérfanas: `ci` no tiene clave foránea, justamente
+ * ya admite marcaciones huérfanas: `pinReloj` no tiene clave foránea, justamente
  * porque el legado del SIA venía con ellas.
  *
  * Las huérfanas se cuentan aparte (`sinFuncionario`) para que la bitácora
@@ -63,7 +63,7 @@ class RegistroAsistencia
      * a las marcaciones que agregó cada corrida. Solo la pasa
      * {@see SincronizadorEquipos}.
      *
-     * @param  iterable<array{ci: ?string, momento: ?Carbon}>  $filas
+     * @param  iterable<array{pinReloj: ?string, momento: ?Carbon}>  $filas
      * @return array{insertadas: int, existentes: int, sinFuncionario: int, invalidas: int}
      */
     public function registrar(iterable $filas, ?Equipo $equipo = null, ?EquipoAuditoria $sincronizacion = null): array
@@ -112,8 +112,8 @@ class RegistroAsistencia
      * Valida una fila y la deja lista para insertar, o devuelve `null` si no hay
      * forma de guardarla.
      *
-     * @param  array{ci?: ?string, momento?: ?Carbon}  $fila
-     * @return array{ci: string, fecha: Carbon, hora: string, clave: string}|null
+     * @param  array{pinReloj?: ?string, momento?: ?Carbon}  $fila
+     * @return array{pinReloj: string, fecha: Carbon, hora: string, clave: string}|null
      */
     private function normalizar(array $fila): ?array
     {
@@ -133,10 +133,10 @@ class RegistroAsistencia
             return null;
         }
 
-        $ci = trim((string) ($fila['ci'] ?? ''));
+        $ci = trim((string) ($fila['pinReloj'] ?? ''));
 
         // Sin identificador no se guarda: no hay ni siquiera un número al que
-        // atribuirla más adelante, y `ci` no admite nulo.
+        // atribuirla más adelante, y `pinReloj` no admite nulo.
         if ($ci === '') {
             return null;
         }
@@ -144,7 +144,7 @@ class RegistroAsistencia
         $hora = $momento->format('H:i:s');
 
         return [
-            'ci' => $ci,
+            'pinReloj' => $ci,
             'fecha' => $fecha,
             'hora' => $hora,
             'clave' => $this->clave($ci, $fecha->toDateString(), $hora),
@@ -155,12 +155,12 @@ class RegistroAsistencia
      * Resuelve un lote: busca de una vez qué carnets están en el padrón y cuáles
      * marcaciones ya estaban, y mete el resto en un solo insert.
      *
-     * @param  list<array{ci: string, fecha: Carbon, hora: string, clave: string}>  $lote
+     * @param  list<array{pinReloj: string, fecha: Carbon, hora: string, clave: string}>  $lote
      * @param  array{insertadas: int, existentes: int, sinFuncionario: int, invalidas: int}  $conteo
      */
     private function registrarLote(array $lote, ?Equipo $equipo, ?EquipoAuditoria $sincronizacion, array &$conteo): void
     {
-        $cis = array_values(array_unique(array_column($lote, 'ci')));
+        $cis = array_values(array_unique(array_column($lote, 'pinReloj')));
         $fechas = array_values(array_unique(array_map(
             fn (array $fila): string => $fila['fecha']->toDateString(),
             $lote,
@@ -186,7 +186,7 @@ class RegistroAsistencia
             }
 
             $registro = [
-                'ci' => $fila['ci'],
+                'pinReloj' => $fila['pinReloj'],
                 'fecha' => $fila['fecha']->toDateString(),
                 // Solo la hora: el día ya lo pone `fecha`.
                 'hora' => $fila['hora'],
@@ -202,7 +202,7 @@ class RegistroAsistencia
                 'updated_at' => $ahora,
             ];
 
-            if (isset($conocidos[$fila['ci']])) {
+            if (isset($conocidos[$fila['pinReloj']])) {
                 $conFuncionario[] = $registro;
             } else {
                 $huerfanas[] = $registro;
@@ -222,7 +222,7 @@ class RegistroAsistencia
      * Va con `insertOrIgnore` como última red: entre la consulta de duplicados y
      * este insert puede haber entrado la misma marcación desde otra corrida
      * (dos equipos sincronizando a la vez, o el botón manual encima de la tarea
-     * programada). El índice único `(ci, fecha, hora)` la rechaza y acá se
+     * programada). El índice único `(pinReloj, fecha, hora)` la rechaza y acá se
      * cuenta como existente, en vez de tirar la corrida entera con una
      * excepción.
      *
@@ -260,12 +260,12 @@ class RegistroAsistencia
     private function clavesExistentes(array $cis, array $fechas): array
     {
         return Asistencia::query()
-            ->whereIn('ci', $cis)
+            ->whereIn('pinReloj', $cis)
             ->whereIn('fecha', $fechas)
-            ->get(['ci', 'fecha', 'hora'])
+            ->get(['pinReloj', 'fecha', 'hora'])
             ->mapWithKeys(fn (Asistencia $marcacion): array => [
                 $this->clave(
-                    trim((string) $marcacion->ci),
+                    trim((string) $marcacion->pinReloj),
                     $marcacion->fecha->toDateString(),
                     $marcacion->hora->format('H:i:s'),
                 ) => true,

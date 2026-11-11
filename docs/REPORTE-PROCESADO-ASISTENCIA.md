@@ -32,16 +32,16 @@ Las horas se guardan sobre la fecha base `1899-12-30` → comparar solo con `TIM
 
 ### 1.2 `asignacion_horarios` (419.408 filas) — quién trabaja qué
 
-`ci` + `horario_id` + `desde` … `hasta`. Un funcionario tiene **N filas para el
+`pinReloj` + `horario_id` + `desde` … `hasta`. Un funcionario tiene **N filas para el
 mismo rango**, una por día de la semana.
 
-Ejemplo real (`ci = 1939161`): 5 filas (`dia` 2..6), todas `2026-01-05 → 2026-12-31`.
+Ejemplo real (`pinReloj = 1939161`): 5 filas (`dia` 2..6), todas `2026-01-05 → 2026-12-31`.
 
 Resolución del horario del día:
 
 ```sql
 asignacion_horarios a JOIN horarios t ON t.id = a.horario_id
-WHERE a.ci = ? AND ? BETWEEN a.desde AND a.hasta
+WHERE a.pinReloj = ? AND ? BETWEEN a.desde AND a.hasta
   AND t.dia = DAYOFWEEK(?)
 ```
 
@@ -51,7 +51,7 @@ Puede devolver **más de un horario** para el mismo día (horario partido, ver �
 
 ### 1.3 `asistencias` (4.401.523 filas) — marcaciones crudas
 
-`ci` + `fecha` (día a las 00:00) + `hora` (base 1899-12-30) + `tipo`.
+`pinReloj` + `fecha` (día a las 00:00) + `hora` (base 1899-12-30) + `tipo`.
 
 Tipos: `R` = 2.504.863 · `A` = 1.807.305 · `M` = 89.355.
 `A` y `R` conviven en todos los años → **no es histórico, son dos fuentes
@@ -65,7 +65,7 @@ Rango `2009-01-01 → 2029-07-31`, **una fila por fecha**. Solo **209** tienen
 Motivos vistos: `HORARIO CONTINUO`, `Mantenimiento Reloj`, `CARNAVAL`,
 `PARO CIVICO`, `LLUVIA TORRENCIAL`, `VIERNES SANTO`…
 
-### 1.5 `licencias` (1.107.748 filas) — permiso por `ci` + `fecha` + `horario_id`
+### 1.5 `licencias` (1.107.748 filas) — permiso por `pinReloj` + `fecha` + `horario_id`
 
 Hay **dos clases de licencia**, y se distinguen por `tCompleto`:
 
@@ -244,7 +244,7 @@ que se pierde cuando falta la marca de entrada es solo el tramo previo.
 
 ### 3.6 Dedupe
 
-Marcas del mismo `ci` separadas por **≤ 2 minutos** se toman como una sola. Los
+Marcas del mismo `pinReloj` separadas por **≤ 2 minutos** se toman como una sola. Los
 datos reales traen rebotes a 4-5 segundos:
 
 ```

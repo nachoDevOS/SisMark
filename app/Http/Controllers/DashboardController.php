@@ -15,7 +15,7 @@ use Illuminate\View\View;
  *
  * Todos los números salen de la base local MySQL; el armado vive en
  * {@see ResumenEscritorio}, que es quien se ocupa de que las consultas caigan
- * sobre el índice `(fecha, ci)` de una tabla de 4,4 millones de filas.
+ * sobre el índice `(fecha, pinReloj)` de una tabla de 4,4 millones de filas.
  */
 class DashboardController extends Controller
 {

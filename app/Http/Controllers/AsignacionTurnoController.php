@@ -85,11 +85,11 @@ class AsignacionTurnoController extends Controller
             ->when($desde !== '', fn (Builder $query) => $query->where('hasta', '>=', $desde))
             ->when($hasta !== '', fn (Builder $query) => $query->where('desde', '<=', $hasta))
             ->orderByDesc('desde')
-            ->orderBy('ci')
+            ->orderBy('pinReloj')
             ->paginate($porPagina)
             ->withQueryString();
 
-        $fichas = $resolutor->fichasPorCi($asignaciones->pluck('ci'));
+        $fichas = $resolutor->fichasPorCi($asignaciones->pluck('pinReloj'));
 
         return view('turnos-asignados.list', compact('asignaciones', 'fichas', 'buscar'));
     }
@@ -159,7 +159,7 @@ class AsignacionTurnoController extends Controller
         $hasta = Carbon::parse($request->validated('hasta'));
         $this->asignador->concluir($asignacion, $hasta);
 
-        return redirect($this->destino($request, trim((string) $asignacion->ci)))
+        return redirect($this->destino($request, trim((string) $asignacion->pinReloj)))
             ->with('estado', 'Turno concluido el '.$hasta->format('d/m/Y').'.');
     }
 
@@ -307,7 +307,7 @@ class AsignacionTurnoController extends Controller
             ])->values(),
             'turnos' => AsignacionTurno::query()
                 ->with('turno')
-                ->where('ci', $ci)
+                ->where('pinReloj', $ci)
                 ->where('hasta', '>=', today()->toDateString())
                 ->orderBy('desde')
                 ->get()
@@ -325,7 +325,7 @@ class AsignacionTurnoController extends Controller
             'heredados' => AsignacionHorario::query()
                 ->whereNull('asignacion_turno_id')
                 ->whereHas('horario')
-                ->where('ci', $ci)
+                ->where('pinReloj', $ci)
                 ->where('hasta', '>=', today()->toDateString())
                 ->selectRaw('desde, hasta, count(*) as horarios')
                 ->groupBy('desde', 'hasta')

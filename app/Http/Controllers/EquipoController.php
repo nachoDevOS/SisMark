@@ -296,7 +296,7 @@ class EquipoController extends Controller
      *
      * No toma rango: el reloj vuelca su buffer entero de todos modos, así que
      * acotarlo solo servía para descartar después. Se guarda lo que no esté ya
-     * —la terna `(ci, fecha, hora)` evita duplicar— incluso si el carnet no
+     * —la terna `(pinReloj, fecha, hora)` evita duplicar— incluso si el carnet no
      * está en el padrón, y se descarta únicamente la fecha basura del reloj.
      */
     public function sincronizarMarcaciones(Equipo $equipo, SincronizadorEquipos $sincronizador): RedirectResponse

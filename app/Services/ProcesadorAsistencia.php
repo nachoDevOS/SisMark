@@ -996,7 +996,7 @@ class ProcesadorAsistencia
     {
         return AsignacionHorario::query()
             ->with('horario')
-            ->where('ci', $ci)
+            ->where('pinReloj', $ci)
             ->whereDate('desde', '<=', $hasta)
             ->whereDate('hasta', '>=', $desde)
             ->get();
@@ -1024,7 +1024,7 @@ class ProcesadorAsistencia
     private function licenciasDelRango(string $ci, Carbon $desde, Carbon $hasta): Collection
     {
         return Licencia::query()
-            ->where('ci', $ci)
+            ->where('pinReloj', $ci)
             // Solo las aprobadas justifican la ausencia. Una solicitud que el
             // funcionario cargó desde Mamoré y que Recursos Humanos todavía no
             // miró no puede taparle la falta, y una rechazada menos: alcanzaría
@@ -1045,7 +1045,7 @@ class ProcesadorAsistencia
     private function marcasDelRango(string $ci, Carbon $desde, Carbon $hasta): Collection
     {
         return Asistencia::query()
-            ->where('ci', $ci)
+            ->where('pinReloj', $ci)
             ->enRango($desde, $hasta)
             ->orderBy('fecha')
             ->orderBy('hora')

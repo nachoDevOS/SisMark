@@ -49,7 +49,7 @@ class AsignadorTurnos
 
         $otro = AsignacionTurno::query()
             ->with('turno')
-            ->where('ci', $ci)
+            ->where('pinReloj', $ci)
             ->solapadas($desde, $hasta)
             ->when($ignorar !== null, fn ($query) => $query->whereKeyNot($ignorar->getKey()))
             ->orderBy('desde')
@@ -65,7 +65,7 @@ class AsignadorTurnos
         // terminando antes de empezar—: se avisa para que lo resuelvan a mano.
         $heredado = AsignacionHorario::query()
             ->whereNull('asignacion_turno_id')
-            ->where('ci', $ci)
+            ->where('pinReloj', $ci)
             ->where('desde', '>=', $desde->toDateString())
             ->where('desde', '<=', $hasta->toDateString())
             ->orderBy('desde')
@@ -76,11 +76,11 @@ class AsignadorTurnos
                 .$heredado->desde?->format('d/m/Y').'. Concluilos o eliminalos en la ficha del funcionario (panel «Horarios») antes de asignarle el turno.';
         }
 
-        // La única `(ci, horario_id, desde)` de `asignacion_horarios` incluye las
+        // La única `(pinReloj, horario_id, desde)` de `asignacion_horarios` incluye las
         // filas dadas de baja: se comprueba con `withTrashed()` para avisar en
         // vez de reventar.
         $repetido = AsignacionHorario::withTrashed()
-            ->where('ci', $ci)
+            ->where('pinReloj', $ci)
             ->whereIn('horario_id', $horarios->pluck('id')->all())
             ->where('desde', $desde->toDateString())
             ->when($ignorar !== null, fn ($query) => $query->where(fn ($sub) => $sub
@@ -110,7 +110,7 @@ class AsignadorTurnos
             $this->cortarHeredados($ci, $desde);
 
             $asignacion = AsignacionTurno::create([
-                'ci' => $ci,
+                'pinReloj' => $ci,
                 'turno_id' => $turno->id,
                 'desde' => $desde,
                 'hasta' => $hasta,
@@ -120,7 +120,7 @@ class AsignadorTurnos
 
             foreach ($turno->horarios as $horario) {
                 AsignacionHorario::create([
-                    'ci' => $ci,
+                    'pinReloj' => $ci,
                     'horario_id' => $horario->id,
                     'asignacion_turno_id' => $asignacion->id,
                     'desde' => $desde,
@@ -155,7 +155,7 @@ class AsignadorTurnos
         DB::transaction(function () use ($asignacion, $desde, $hasta): void {
             // Si el inicio se adelanta, lo heredado que seguía en pie esos días
             // también se corta, igual que al asignar.
-            $this->cortarHeredados(trim((string) $asignacion->ci), $desde);
+            $this->cortarHeredados(trim((string) $asignacion->pinReloj), $desde);
 
             $asignacion->update(['desde' => $desde, 'hasta' => $hasta]);
             // En bloque no pasa por el accessor del modelo: va la fecha sola,
@@ -216,7 +216,7 @@ class AsignadorTurnos
             ->join('horarios', 'horarios.id', '=', 'asignacion_horarios.horario_id')
             // El join saltea el borrado lógico de horarios: hay que excluirlos a mano.
             ->whereNull('horarios.deleted_at')
-            ->where('asignacion_horarios.ci', trim($ci))
+            ->where('asignacion_horarios.pinReloj', trim($ci))
             ->select('asignacion_horarios.desde', 'asignacion_horarios.hasta', 'horarios.dia')
             ->orderBy('asignacion_horarios.desde')
             ->get()
@@ -390,7 +390,7 @@ class AsignadorTurnos
     {
         AsignacionHorario::query()
             ->whereNull('asignacion_turno_id')
-            ->where('ci', $ci)
+            ->where('pinReloj', $ci)
             ->where('desde', '<', $desde->toDateString())
             ->where('hasta', '>=', $desde->toDateString())
             ->update(['hasta' => $desde->copy()->subDay()->toDateString()]);

@@ -16,7 +16,7 @@ beforeEach(function (): void {
 function solicitudDe(string $ci, string $estado = Licencia::PENDIENTE, array $datos = []): Licencia
 {
     return Licencia::factory()->create($datos + [
-        'ci' => $ci, 'fecha' => '2026-10-12', 'estado' => $estado, 'tipo' => Licencia::TIPO_INSTITUCIONAL,
+        'pinReloj' => $ci, 'fecha' => '2026-10-12', 'estado' => $estado, 'tipo' => Licencia::TIPO_INSTITUCIONAL,
     ]);
 }
 
@@ -131,11 +131,11 @@ test('la que pasa el tope de permisos queda pendiente y el resto se aprueba', fu
     Configuracion::guardar(Configuracion::TOPE_PERMISO_MENSUAL, '60', Carbon::parse('2026-10-01'), 'inicial');
     Configuracion::guardar(Configuracion::TOPE_PERMISO_ALCANCE, Configuracion::TOPE_POR_MES, Carbon::parse('2026-10-01'), 'inicial');
     Licencia::factory()->porHoras('08:00', '08:45')->create([
-        'ci' => '111', 'fecha' => '2026-10-05', 'estado' => Licencia::APROBADO, 'tipo' => Licencia::TIPO_PERSONAL,
+        'pinReloj' => '111', 'fecha' => '2026-10-05', 'estado' => Licencia::APROBADO, 'tipo' => Licencia::TIPO_PERSONAL,
     ]);
 
     $sePasa = Licencia::factory()->porHoras('10:00', '11:00')->create([
-        'ci' => '111', 'fecha' => '2026-10-12', 'estado' => Licencia::PENDIENTE, 'tipo' => Licencia::TIPO_PERSONAL,
+        'pinReloj' => '111', 'fecha' => '2026-10-12', 'estado' => Licencia::PENDIENTE, 'tipo' => Licencia::TIPO_PERSONAL,
     ]);
     $entra = solicitudDe('222');
 

@@ -55,7 +55,7 @@ class AsignacionTurnoApiController extends Controller
     /**
      * Asigna el turno al funcionario durante el rango del contrato.
      *
-     * **Es idempotente** sobre `(ci, turno, desde)`: reintentar la petición no
+     * **Es idempotente** sobre `(pinReloj, turno, desde)`: reintentar la petición no
      * duplica nada y lo ya asignado se informa en `omitidos`. Si esa asignación
      * se había dado de baja con el mismo contrato —el contrato se anuló y se
      * volvió a cargar—, se revive en vez de omitirse.
@@ -85,7 +85,7 @@ class AsignacionTurnoApiController extends Controller
         }
 
         $existente = AsignacionTurno::withTrashed()
-            ->where('ci', $ci)
+            ->where('pinReloj', $ci)
             ->where('turno_id', $turno->id)
             ->where('desde', $desde->toDateString())
             ->first();
@@ -181,7 +181,7 @@ class AsignacionTurnoApiController extends Controller
 
         // Se filtra también por cédula: si del otro lado mandaran una cédula que
         // no es la de esas filas, moverlas sería tocarle la jornada a otra persona.
-        if ($turnos->concat($heredados)->contains(fn ($fila): bool => trim((string) $fila->ci) !== $ci)) {
+        if ($turnos->concat($heredados)->contains(fn ($fila): bool => trim((string) $fila->pinReloj) !== $ci)) {
             return response()->json([
                 'message' => 'Ese contrato tiene el turno asignado a otra cédula en SisMark. Revisalo antes de mover la vigencia.',
                 'actualizados' => 0,
@@ -218,11 +218,11 @@ class AsignacionTurnoApiController extends Controller
         $observacion = $datos['observacion'] ?? 'Contrato anulado en Mamoré.';
         $contrato = (int) $datos['contratoId'];
 
-        $turnos = AsignacionTurno::query()->with('turno')->delContrato($datos['contratoId'])->where('ci', $ci)->get();
+        $turnos = AsignacionTurno::query()->with('turno')->delContrato($datos['contratoId'])->where('pinReloj', $ci)->get();
         $heredados = AsignacionHorario::query()
             ->whereNull('asignacion_turno_id')
             ->delContrato($datos['contratoId'])
-            ->where('ci', $ci)
+            ->where('pinReloj', $ci)
             ->get();
 
         if ($turnos->isEmpty() && $heredados->isEmpty()) {
@@ -390,10 +390,10 @@ class AsignacionTurnoApiController extends Controller
      */
     private function moverHeredados($heredados, string $ci, Carbon $desde, Carbon $hasta, int $contratoId): JsonResponse
     {
-        // `desde` es parte de la única `(ci, horario_id, desde)`: si se corrió la
+        // `desde` es parte de la única `(pinReloj, horario_id, desde)`: si se corrió la
         // fecha de inicio, puede chocar con otra fila de esa terna.
         $choque = AsignacionHorario::withTrashed()
-            ->where('ci', $ci)
+            ->where('pinReloj', $ci)
             ->whereIn('horario_id', $heredados->pluck('horario_id')->all())
             ->where('desde', $desde->toDateString())
             ->whereNotIn('id', $heredados->pluck('id')->all())

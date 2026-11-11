@@ -111,7 +111,7 @@ class PersonaController extends Controller
         $tipo = $request->query('tipo', '');
 
         $marcaciones = Asistencia::query()
-            ->where('ci', $ci)
+            ->where('pinReloj', $ci)
             ->enRango($desde, $hasta)
             ->when($tipo !== '', fn (Builder $query) => $query->where('tipo', $tipo))
             ->orderByDesc('fecha')
@@ -147,7 +147,7 @@ class PersonaController extends Controller
 
         $licencias = Licencia::paginarPorSolicitud(
             Licencia::query()
-                ->where('ci', $ci)
+                ->where('pinReloj', $ci)
                 ->when($mes, fn (Builder $query) => $query->whereBetween('fecha', [
                     $mes->toDateString(),
                     $mes->copy()->endOfMonth()->toDateString(),

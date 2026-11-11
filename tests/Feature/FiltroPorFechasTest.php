@@ -17,8 +17,8 @@ test('licencias: la pantalla propone el mes en curso completo', function (): voi
 });
 
 test('licencias: el listado trae solo las solicitudes con días en el rango', function (): void {
-    Licencia::factory()->create(['ci' => '1111111', 'fecha' => '2026-10-10', 'tipo' => Licencia::TIPO_PERSONAL]);
-    Licencia::factory()->create(['ci' => '2222222', 'fecha' => '2026-09-10', 'tipo' => Licencia::TIPO_PERSONAL]);
+    Licencia::factory()->create(['pinReloj' => '1111111', 'fecha' => '2026-10-10', 'tipo' => Licencia::TIPO_PERSONAL]);
+    Licencia::factory()->create(['pinReloj' => '2222222', 'fecha' => '2026-09-10', 'tipo' => Licencia::TIPO_PERSONAL]);
 
     $this->actingAs(superAdmin())
         ->get(route('licencias.list', ['desde' => '2026-10-01', 'hasta' => '2026-10-31']))
@@ -36,9 +36,9 @@ test('turnos asignados: la pantalla propone el mes en curso completo', function 
 });
 
 test('turnos asignados: entra la vigencia que se cruza con el rango', function (): void {
-    AsignacionTurno::factory()->create(['ci' => '1111111', 'desde' => '2026-09-01', 'hasta' => '2026-10-05']);
-    AsignacionTurno::factory()->create(['ci' => '2222222', 'desde' => '2026-11-01', 'hasta' => '2026-12-31']);
-    AsignacionTurno::factory()->create(['ci' => '3333333', 'desde' => '2026-01-01', 'hasta' => '2026-09-30']);
+    AsignacionTurno::factory()->create(['pinReloj' => '1111111', 'desde' => '2026-09-01', 'hasta' => '2026-10-05']);
+    AsignacionTurno::factory()->create(['pinReloj' => '2222222', 'desde' => '2026-11-01', 'hasta' => '2026-12-31']);
+    AsignacionTurno::factory()->create(['pinReloj' => '3333333', 'desde' => '2026-01-01', 'hasta' => '2026-09-30']);
 
     $this->actingAs(superAdmin())
         ->get(route('turnos-asignados.list', ['desde' => '2026-10-01', 'hasta' => '2026-10-31']))

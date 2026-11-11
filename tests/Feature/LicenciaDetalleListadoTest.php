@@ -19,7 +19,7 @@ test('el detalle muestra quién la registró, cuándo, y quién la revisó', fun
     // El autor lo pone el trait de auditoría con el usuario en sesión.
     $this->actingAs($registrador);
     Licencia::factory()->create([
-        'ci' => '111', 'fecha' => '2026-10-12', 'tipo' => Licencia::TIPO_INSTITUCIONAL,
+        'pinReloj' => '111', 'fecha' => '2026-10-12', 'tipo' => Licencia::TIPO_INSTITUCIONAL,
         'fechaPedido' => '2026-10-11 14:35:00', 'motivo' => 'Acto cívico',
         'estado' => Licencia::APROBADO, 'revisadoPor_id' => $revisor->id,
         'revisadoEn' => '2026-10-11 16:05:00', 'observacion' => 'Conforme',
@@ -36,7 +36,7 @@ test('el detalle muestra quién la registró, cuándo, y quién la revisó', fun
 
 test('lo pendiente dice que todavía no se revisó y lo del SIA sin hora muestra solo la fecha', function (): void {
     Licencia::factory()->delSia()->create([
-        'ci' => '222', 'fecha' => '2026-10-12', 'tipo' => Licencia::TIPO_INSTITUCIONAL,
+        'pinReloj' => '222', 'fecha' => '2026-10-12', 'tipo' => Licencia::TIPO_INSTITUCIONAL,
         'fechaPedido' => '2026-10-10 00:00:00', 'estado' => Licencia::PENDIENTE, 'usuario' => 'OPERADOR SIA',
     ]);
 

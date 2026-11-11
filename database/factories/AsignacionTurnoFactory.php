@@ -21,7 +21,7 @@ class AsignacionTurnoFactory extends Factory
     public function definition(): array
     {
         return [
-            'ci' => (string) fake()->unique()->numberBetween(1000000, 9999999),
+            'pinReloj' => (string) fake()->unique()->numberBetween(1000000, 9999999),
             'turno_id' => Turno::factory(),
             'desde' => today()->startOfYear(),
             'hasta' => today()->endOfYear()->startOfDay(),

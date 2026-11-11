@@ -31,9 +31,9 @@ test('lee el .dat del reloj: CI sin espacios y fecha y hora juntas', function ()
     $filas = app(LectorArchivoMarcaciones::class)->leer(archivoTemporal(contenidoDat()));
 
     expect($filas)->toHaveCount(3)
-        ->and($filas[0]['ci'])->toBe('1705135')
+        ->and($filas[0]['pinReloj'])->toBe('1705135')
         ->and($filas[0]['momento']->format('Y-m-d H:i:s'))->toBe('2024-01-31 16:01:00')
-        ->and($filas[2]['ci'])->toBe('10830573')
+        ->and($filas[2]['pinReloj'])->toBe('10830573')
         ->and($filas[2]['momento']->format('Y-m-d H:i:s'))->toBe('2026-10-14 08:09:06');
 });
 
@@ -43,7 +43,7 @@ test('sigue leyendo el CSV de siempre, con su encabezado', function (): void {
     ));
 
     expect($filas)->toHaveCount(1)
-        ->and($filas[0]['ci'])->toBe('7633685')
+        ->and($filas[0]['pinReloj'])->toBe('7633685')
         ->and($filas[0]['momento']->format('Y-m-d H:i:s'))->toBe('2026-10-14 08:02:11');
 });
 
@@ -59,7 +59,7 @@ test('importa el .dat del reloj y no duplica lo que ya estaba', function (): voi
     $subir()->assertSessionHasNoErrors()->assertSessionHas('estado');
 
     expect(Asistencia::query()->count())->toBe(3)
-        ->and(Asistencia::query()->where('ci', '10830573')->sole()->hora->format('H:i:s'))->toBe('08:09:06');
+        ->and(Asistencia::query()->where('pinReloj', '10830573')->sole()->hora->format('H:i:s'))->toBe('08:09:06');
 
     // Subirlo de nuevo no duplica nada.
     $subir()->assertSessionHasNoErrors();

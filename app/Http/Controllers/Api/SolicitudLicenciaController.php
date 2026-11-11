@@ -210,7 +210,9 @@ class SolicitudLicenciaController extends Controller
      *
      * 1. La licencia tiene que ser de esa cédula. Sin esto, subiendo el número
      *    se le borrarían las licencias a cualquier funcionario.
-     * 2. Tiene que estar «Pendiente». Una licencia aprobada justifica una
+     * 2. Tiene que haberla pedido el funcionario desde Mamoré. La que cargó
+     *    Recursos Humanos acá es decisión de ellos, aunque siga pendiente.
+     * 3. Tiene que estar «Pendiente». Una licencia aprobada justifica una
      *    ausencia y forma parte de reportes que Recursos Humanos ya firmó;
      *    borrarla le cambiaría el pasado al legajo. Si hay que darla de baja,
      *    la decisión es de Recursos Humanos desde SisMark.
@@ -233,8 +235,14 @@ class SolicitudLicenciaController extends Controller
 
         // 404 y no 403: que el mensaje no confirme que existe una licencia
         // ajena con ese número.
-        if ($ci === '' || trim((string) $licencia->ci) !== $ci) {
+        if ($ci === '' || trim((string) $licencia->pinReloj) !== $ci) {
             return response()->json(['message' => 'La licencia no existe.'], 404);
+        }
+
+        if (! $licencia->esDeMamore) {
+            return response()->json([
+                'message' => 'Esta licencia la registró Recursos Humanos, así que no se puede dar de baja desde acá.',
+            ], 422);
         }
 
         if (! $licencia->esPendiente) {

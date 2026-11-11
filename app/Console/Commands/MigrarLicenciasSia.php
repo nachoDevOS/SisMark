@@ -16,7 +16,7 @@ class MigrarLicenciasSia extends Command
 {
     /**
      * Mapa columna del SIA (PascalCase) → columna local (camelCase). El carnet
-     * IdPersona pasa a `ci`.
+     * IdPersona pasa a `pinReloj`.
      *
      * @var array<string, string>
      */
@@ -24,7 +24,7 @@ class MigrarLicenciasSia extends Command
         'FechaPedido' => 'fechaPedido',
         'Usuario' => 'usuario',
         'Fecha' => 'fecha',
-        'IdPersona' => 'ci',
+        'IdPersona' => 'pinReloj',
         'IdTurno' => 'idHorario',
         'LEntra' => 'lEntra',
         'LSale' => 'lSale',
@@ -35,7 +35,7 @@ class MigrarLicenciasSia extends Command
 
     /**
      * Copia las licencias del SIA a la tabla local `licencias`. Idempotente:
-     * reejecutarlo no duplica (índice único por ci+fecha+horario_id). Recorta el padding char().
+     * reejecutarlo no duplica (índice único por pinReloj+fecha+horario_id). Recorta el padding char().
      *
      * Se lee con un cursor (stream de una sola consulta) en vez de paginar: el
      * ROW_NUMBER() del grammar 2008 haría que cada página reescanee (O(n²)) y en
@@ -121,7 +121,7 @@ class MigrarLicenciasSia extends Command
      * Va con `insertOrIgnore` y no con `upsert` porque la clave que deduplica
      * es una **expresión** —`COALESCE(solicitud, '')`, ver la migración
      * `create_licencias_table`— y el `upsert` de Laravel solo sabe
-     * nombrar columnas: al pasarle `(ci, fecha, horario_id)` el motor no encuentra
+     * nombrar columnas: al pasarle `(pinReloj, fecha, horario_id)` el motor no encuentra
      * ningún índice con esa forma exacta y falla.
      *
      * Lo que se pierde a cambio es refrescar una fila que haya cambiado en el

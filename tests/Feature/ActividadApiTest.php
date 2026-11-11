@@ -121,7 +121,7 @@ test('pedir y cancelar una licencia dicen para quién, cuándo y que queda pendi
     expect($pedida->accion)->toBe(Actividad::CREAR)
         ->and($pedida->descripcion)->toBe('Pidió licencia para CI 111 el 21/10/2026, horario completo: «Cita médica». Queda pendiente (1 día)');
 
-    $licencia = Licencia::query()->where('ci', '111')->firstOrFail();
+    $licencia = Licencia::query()->where('pinReloj', '111')->firstOrFail();
 
     $this->deleteJson("/api/v1/funcionarios/111/licencias/{$licencia->getKey()}")->assertSuccessful();
 

@@ -385,7 +385,7 @@ class TopePermisos
     private function usados(array $cis, Carbon $desde, Carbon $hasta, bool $conPendientes): array
     {
         return Licencia::query()
-            ->whereIn('ci', $cis)
+            ->whereIn('pinReloj', $cis)
             ->where('tCompleto', false)
             ->whereIn('estado', $conPendientes ? [Licencia::APROBADO, Licencia::PENDIENTE] : [Licencia::APROBADO])
             // Solo los permisos personales: una licencia institucional —un acto,
@@ -394,8 +394,8 @@ class TopePermisos
             ->whereNotNull('lEntra')
             ->whereNotNull('lSale')
             ->whereBetween('fecha', [$desde->toDateString(), $hasta->toDateString()])
-            ->get(['ci', 'fecha', 'lEntra', 'lSale', 'estado'])
-            ->groupBy(fn (Licencia $licencia): string => trim((string) $licencia->ci))
+            ->get(['pinReloj', 'fecha', 'lEntra', 'lSale', 'estado'])
+            ->groupBy(fn (Licencia $licencia): string => trim((string) $licencia->pinReloj))
             ->map(fn ($licencias): array => $licencias
                 ->map(fn (Licencia $licencia): array => [
                     'fecha' => $licencia->fecha->toDateString(),

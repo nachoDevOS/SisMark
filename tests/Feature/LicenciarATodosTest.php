@@ -32,11 +32,11 @@ beforeEach(function (): void {
     ]);
 
     AsignacionHorario::factory()->create([
-        'ci' => '111', 'horario_id' => horario(5, '08:00', '16:00')->id,
+        'pinReloj' => '111', 'horario_id' => horario(5, '08:00', '16:00')->id,
         'desde' => '2026-01-01', 'hasta' => '2026-12-31',
     ]);
     AsignacionHorario::factory()->create([
-        'ci' => '333', 'horario_id' => horario(5, '07:00', '14:00')->id,
+        'pinReloj' => '333', 'horario_id' => horario(5, '07:00', '14:00')->id,
         'desde' => '2026-01-01', 'hasta' => '2026-12-31',
     ]);
 
@@ -75,10 +75,10 @@ test('se registra la licencia por horas a todos los que tienen turno, sin import
     $this->post(route('licencias.store'), licenciaParaTodos())
         ->assertSessionHas('estado', fn (string $mensaje): bool => str_contains($mensaje, '2 licencia(s) anotada(s) para 2 funcionario(s)'));
 
-    $licencias = Licencia::orderBy('ci')->get();
+    $licencias = Licencia::orderBy('pinReloj')->get();
 
     // 333 sale a las 14:00: igual se le registra la de 15 a 16.
-    expect($licencias->pluck('ci')->all())->toBe(['111', '333'])
+    expect($licencias->pluck('pinReloj')->all())->toBe(['111', '333'])
         ->and($licencias->every(fn (Licencia $licencia): bool => ! $licencia->tCompleto
             && $licencia->lEntra->format('H:i') === '15:00'
             && $licencia->lSale->format('H:i') === '16:00'
@@ -89,7 +89,7 @@ test('se registra la licencia por horas a todos los que tienen turno, sin import
 test('solo se licencia a los marcados en la lista', function (): void {
     $this->post(route('licencias.store'), licenciaParaTodos(['cisTodos' => '333']));
 
-    expect(Licencia::pluck('ci')->all())->toBe(['333']);
+    expect(Licencia::pluck('pinReloj')->all())->toBe(['333']);
 });
 
 test('un carnet marcado que no está en el personal con contrato no se licencia', function (): void {

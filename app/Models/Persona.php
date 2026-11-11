@@ -71,7 +71,7 @@ class Persona extends Model
 
     public function marcaciones(): HasMany
     {
-        return $this->hasMany(Asistencia::class, 'ci', 'ci');
+        return $this->hasMany(Asistencia::class, 'pinReloj', 'ci');
     }
 
     public function profesion(): BelongsTo
@@ -81,7 +81,7 @@ class Persona extends Model
 
     public function licencias(): HasMany
     {
-        return $this->hasMany(Licencia::class, 'ci', 'ci');
+        return $this->hasMany(Licencia::class, 'pinReloj', 'ci');
     }
 
     /**

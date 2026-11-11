@@ -72,7 +72,7 @@ class RegistroLicencia
         return AsignacionHorario::query()
             ->with('horario')
             ->whereHas('horario')
-            ->when($cis !== [], fn (Builder $query) => $query->whereIn('ci', $cis))
+            ->when($cis !== [], fn (Builder $query) => $query->whereIn('pinReloj', $cis))
             ->when($elegidas !== [], fn (Builder $query) => $query->whereIn('id', $elegidas))
             // Solapamiento de rangos: la asignación sirve si empieza antes de
             // que termine el pedido y termina después de que empiece. Con
@@ -81,7 +81,7 @@ class RegistroLicencia
                 ->where('desde', '<=', $hasta->toDateString())
                 ->where('hasta', '>=', $desde->toDateString()))
             ->get()
-            ->groupBy(fn (AsignacionHorario $asignacion): string => trim((string) $asignacion->ci));
+            ->groupBy(fn (AsignacionHorario $asignacion): string => trim((string) $asignacion->pinReloj));
     }
 
     /**
@@ -163,7 +163,7 @@ class RegistroLicencia
                 continue;
             }
 
-            $alcanzados[$candidato['ci']] = true;
+            $alcanzados[$candidato['pinReloj']] = true;
 
             // Siempre una fila nueva, aunque para ese día haya un pedido
             // rechazado o dado de baja: reescribir aquella fila borraría la
@@ -175,7 +175,7 @@ class RegistroLicencia
             // `insert()` no dispara eventos de modelo, así que el autor y los
             // timestamps que normalmente pone el trait de auditoría van a mano.
             $aInsertar[] = $candidato + $comunes + [
-                'solicitud' => $solicitudes[$candidato['ci']],
+                'solicitud' => $solicitudes[$candidato['pinReloj']],
                 'created_at' => $ahora,
                 'updated_at' => $ahora,
                 'registerUser_id' => $datos['usuarioId'] ?? null,
@@ -213,7 +213,7 @@ class RegistroLicencia
 
         foreach ($this->candidatos($asignacionesPorCi, $desde, $hasta, $conteo, $contratos) as $clave => $candidato) {
             if (! self::choca($ocupados->get($clave, []), false, $lEntra, $lSale)) {
-                $fechas[$candidato['ci']][$candidato['fecha']] = true;
+                $fechas[$candidato['pinReloj']][$candidato['fecha']] = true;
             }
         }
 
@@ -244,7 +244,7 @@ class RegistroLicencia
 
         foreach ($this->candidatos($asignacionesPorCi, $desde, $hasta, $conteo) as $candidato) {
             $horario = $horarios->get($candidato['horario_id']);
-            $turnos[$candidato['ci']][] = $horario->hEntrada?->format('H:i').'–'.$horario->hSalida?->format('H:i');
+            $turnos[$candidato['pinReloj']][] = $horario->hEntrada?->format('H:i').'–'.$horario->hSalida?->format('H:i');
         }
 
         return array_map(function (array $delCi): array {
@@ -272,13 +272,13 @@ class RegistroLicencia
     }
 
     /**
-     * Pares (ci, fecha, horario) que corresponde licenciar, ya deduplicados por la
+     * Pares (pinReloj, fecha, horario) que corresponde licenciar, ya deduplicados por la
      * clave natural: dos asignaciones al mismo horario y día son una sola licencia.
      *
      * @param  Collection<string, Collection<int, AsignacionHorario>>  $asignacionesPorCi
      * @param  array{creadas: int, existentes: int, fueraDeVigencia: int, fueraDeContrato: int, sinHorario: int, diasSinHorario: list<string>, funcionarios: int}  $conteo
      * @param  array<string, list<Tramo>>|null  $contratos
-     * @return array<string, array{ci: string, fecha: string, horario_id: int}>
+     * @return array<string, array{pinReloj: string, fecha: string, horario_id: int}>
      */
     private function candidatos(Collection $asignacionesPorCi, Carbon $desde, Carbon $hasta, array &$conteo, ?array $contratos = null): array
     {
@@ -323,7 +323,7 @@ class RegistroLicencia
                     }
 
                     $candidatos[self::clave((string) $ci, $fecha->toDateString(), (int) $horario->id)] = [
-                        'ci' => (string) $ci,
+                        'pinReloj' => (string) $ci,
                         'fecha' => $fecha->toDateString(),
                         'horario_id' => (int) $horario->id,
                     ];
@@ -366,12 +366,12 @@ class RegistroLicencia
     private function ocupados(array $cis, Carbon $desde, Carbon $hasta): Collection
     {
         return Licencia::query()
-            ->whereIn('ci', $cis)
+            ->whereIn('pinReloj', $cis)
             ->where('estado', '!=', Licencia::RECHAZADO)
             ->whereBetween('fecha', [$desde->toDateString(), $hasta->toDateString()])
-            ->get(['id', 'ci', 'fecha', 'horario_id', 'tCompleto', 'lEntra', 'lSale'])
+            ->get(['id', 'pinReloj', 'fecha', 'horario_id', 'tCompleto', 'lEntra', 'lSale'])
             ->groupBy(fn (Licencia $licencia): string => self::clave(
-                trim((string) $licencia->ci),
+                trim((string) $licencia->pinReloj),
                 $licencia->fecha->toDateString(),
                 (int) $licencia->horario_id,
             ))
@@ -483,7 +483,7 @@ class RegistroLicencia
     }
 
     /**
-     * Clave natural de una licencia: ci + fecha + horario.
+     * Clave natural de una licencia: pinReloj + fecha + horario.
      */
     private static function clave(string $ci, string $fecha, int $horarioId): string
     {

@@ -83,7 +83,7 @@ test('en un rango largo solo se licencian los días que cubre el contrato', func
     // Lunes a viernes de 08:00 a 16:00 todo el año. 111 tuvo contrato hasta el 15/10.
     foreach (range(2, 6) as $dia) {
         AsignacionHorario::factory()->create([
-            'ci' => '111', 'horario_id' => horario($dia)->id,
+            'pinReloj' => '111', 'horario_id' => horario($dia)->id,
             'desde' => '2026-01-01', 'hasta' => '2026-12-31',
         ]);
     }
@@ -96,14 +96,14 @@ test('en un rango largo solo se licencian los días que cubre el contrato', func
         && str_contains($mensaje, '11 día(s) fuera del contrato no se anotaron'));
 
     // Del 1 al 15 de octubre hay 11 días hábiles; del 16 al 31, otros 11 que quedan afuera.
-    expect(Licencia::where('ci', '111')->count())->toBe(11)
-        ->and(Licencia::where('ci', '111')->max('fecha'))->toStartWith('2026-10-15');
+    expect(Licencia::where('pinReloj', '111')->count())->toBe(11)
+        ->and(Licencia::where('pinReloj', '111')->max('fecha'))->toStartWith('2026-10-15');
 });
 
 test('con contrato y turno asignado la licencia se registra pendiente', function (): void {
     // 08/10/2026 es jueves (5 en la convención del SIA).
     AsignacionHorario::factory()->create([
-        'ci' => '111', 'horario_id' => horario(5)->id,
+        'pinReloj' => '111', 'horario_id' => horario(5)->id,
         'desde' => '2026-01-01', 'hasta' => '2026-12-31',
     ]);
 
@@ -115,7 +115,7 @@ test('con contrato y turno asignado la licencia se registra pendiente', function
 
     $licencia = Licencia::sole();
 
-    expect($licencia->ci)->toBe('111')
+    expect($licencia->pinReloj)->toBe('111')
         ->and($licencia->fecha->toDateString())->toBe('2026-10-08')
         ->and($licencia->estado)->toBe(Licencia::PENDIENTE);
 });
@@ -133,7 +133,7 @@ test('con contrato pero sin turno asignado no se registra nada', function (): vo
 test('con turno solo algunos días se registran esos y se avisa cuáles quedaron afuera', function (): void {
     // Turno solo los lunes (2); el rango va del lunes 05/10 al miércoles 07/10.
     AsignacionHorario::factory()->create([
-        'ci' => '111', 'horario_id' => horario(2)->id,
+        'pinReloj' => '111', 'horario_id' => horario(2)->id,
         'desde' => '2026-01-01', 'hasta' => '2026-12-31',
     ]);
 
@@ -152,7 +152,7 @@ test('con turno solo algunos días se registran esos y se avisa cuáles quedaron
 test('con turno pero fuera del contrato no se registra nada', function (): void {
     // 111 tuvo contrato hasta el 15/10: el lunes 19/10 ya no.
     AsignacionHorario::factory()->create([
-        'ci' => '111', 'horario_id' => horario(2)->id,
+        'pinReloj' => '111', 'horario_id' => horario(2)->id,
         'desde' => '2026-01-01', 'hasta' => '2026-12-31',
     ]);
 
@@ -176,7 +176,7 @@ test('la lista de la dirección marca a quien no tiene turno en las fechas', fun
 test('la lista de la dirección no marca a quien tiene turno en las fechas', function (): void {
     // 08/10/2026 es jueves (5 en la convención del SIA).
     AsignacionHorario::factory()->create([
-        'ci' => '111', 'horario_id' => horario(5)->id,
+        'pinReloj' => '111', 'horario_id' => horario(5)->id,
         'desde' => '2026-01-01', 'hasta' => '2026-12-31',
     ]);
 
@@ -188,7 +188,7 @@ test('la lista de la dirección no marca a quien tiene turno en las fechas', fun
 test('un turno de otro día de la semana no cuenta como turno en las fechas', function (): void {
     // Turno solo los lunes (2); el 08/10/2026 es jueves.
     AsignacionHorario::factory()->create([
-        'ci' => '111', 'horario_id' => horario(2)->id,
+        'pinReloj' => '111', 'horario_id' => horario(2)->id,
         'desde' => '2026-01-01', 'hasta' => '2026-12-31',
     ]);
 

@@ -15,12 +15,12 @@ class MigrarMarcacionesSia extends Command
 {
     /**
      * Mapa columna del SIA (PascalCase) → columna local (camelCase). El carnet
-     * IdPersona pasa a `ci`.
+     * IdPersona pasa a `pinReloj`.
      *
      * @var array<string, string>
      */
     private const MAPA = [
-        'IdPersona' => 'ci',
+        'IdPersona' => 'pinReloj',
         'Fecha' => 'fecha',
         'Hora' => 'hora',
         'Tipo' => 'tipo',
@@ -32,11 +32,11 @@ class MigrarMarcacionesSia extends Command
      *
      * @var list<string>
      */
-    private const CLAVE = ['ci', 'fecha', 'hora'];
+    private const CLAVE = ['pinReloj', 'fecha', 'hora'];
 
     /**
      * Copia las marcaciones del SIA a la tabla local `asistencias`. Idempotente:
-     * reejecutarlo no duplica (upsert por ci+fecha+hora).
+     * reejecutarlo no duplica (upsert por pinReloj+fecha+hora).
      *
      * La tabla del SIA ronda los 4.4 millones de filas, por eso se lee con un
      * cursor (stream de una sola consulta) en vez de paginar: el ROW_NUMBER()

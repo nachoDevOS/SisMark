@@ -38,7 +38,7 @@ class AsignacionHorarioController extends Controller
         $asignacion->hasta = Carbon::parse($request->validated('hasta'))->startOfDay();
         $asignacion->save();
 
-        return redirect($this->destino($request, trim((string) $asignacion->ci)))
+        return redirect($this->destino($request, trim((string) $asignacion->pinReloj)))
             ->with('estado', 'Horario concluido el '.$asignacion->hasta->format('d/m/Y').'.');
     }
 

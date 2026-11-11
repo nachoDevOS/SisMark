@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Cache;
  *
  * Vive aparte del controlador porque son consultas con sus mañas: la tabla
  * `asistencias` tiene 4,4 millones de filas y cada consulta tiene que caer
- * sobre el índice `(fecha, ci)`. Dos reglas que se respetan en todo el archivo:
+ * sobre el índice `(fecha, pinReloj)`. Dos reglas que se respetan en todo el archivo:
  *
  * 1. **Nunca `whereDate()` sobre `fecha`.** Envolver la columna en una función
  *    anula el índice y MySQL recorre la tabla entera. Va siempre el rango
@@ -56,7 +56,7 @@ class ResumenEscritorio
             $hoy = today();
 
             $cisConHorario = $this->cisConHorarioEse($hoy);
-            $cisQueMarcaron = $this->enRango($hoy, $hoy)->distinct()->pluck('ci')
+            $cisQueMarcaron = $this->enRango($hoy, $hoy)->distinct()->pluck('pinReloj')
                 ->map(fn ($ci): string => trim((string) $ci))
                 ->all();
             $cisDeLicencia = Licencia::query()
@@ -64,7 +64,7 @@ class ResumenEscritorio
                 ->where('fecha', '>=', $hoy->toDateString())
                 ->where('fecha', '<', $hoy->copy()->addDay()->toDateString())
                 ->distinct()
-                ->pluck('ci')
+                ->pluck('pinReloj')
                 ->map(fn ($ci): string => trim((string) $ci))
                 ->all();
 
@@ -174,7 +174,7 @@ class ResumenEscritorio
             ->where('asignacion_horarios.desde', '<=', $fecha->toDateString())
             ->where('asignacion_horarios.hasta', '>=', $fecha->toDateString())
             ->distinct()
-            ->pluck('asignacion_horarios.ci')
+            ->pluck('asignacion_horarios.pinReloj')
             ->map(fn ($ci): string => trim((string) $ci))
             ->all();
     }

@@ -86,7 +86,7 @@ class MarcacionController extends Controller
 
         // La columna «Funcionario» (nombre y cargo) sale de Mamoré y, si el CI no
         // está ahí, de la base local (App\Services\ResolutorNombres).
-        $fichas = $resolutor->fichasPorCi($marcaciones->pluck('ci'));
+        $fichas = $resolutor->fichasPorCi($marcaciones->pluck('pinReloj'));
 
         return view('marcaciones.list', compact('marcaciones', 'fichas'));
     }
@@ -105,13 +105,13 @@ class MarcacionController extends Controller
 
         // Las dos columnas se comparan enteras: `fecha` guarda solo el día y
         // `hora` solo la hora, así que la búsqueda cae sobre el índice único
-        // (ci, fecha, hora) en vez de recorrer las marcaciones de esa cédula.
+        // (pinReloj, fecha, hora) en vez de recorrer las marcaciones de esa cédula.
         //
         // Antes `hora` iba por `whereTime()` porque las filas migradas del SIA
         // colgaban de fechas base distintas; con la columna `time` eso ya no
         // existe y la función solo impedía usar el índice.
         $yaExiste = Asistencia::query()
-            ->where('ci', $ci)
+            ->where('pinReloj', $ci)
             ->where('fecha', $fecha)
             ->where('hora', $hora)
             ->exists();
@@ -121,7 +121,7 @@ class MarcacionController extends Controller
         }
 
         Asistencia::create([
-            'ci' => $ci,
+            'pinReloj' => $ci,
             'fecha' => $fecha,
             'hora' => $hora,
             'tipo' => Asistencia::TIPO_MANUAL,

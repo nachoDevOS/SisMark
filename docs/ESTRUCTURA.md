@@ -71,7 +71,7 @@ aparte (`sia`) y **solo de lectura**.
 
 | Tabla | Qué guarda | Origen |
 |---|---|---|
-| `asistencias` | Marcaciones crudas: `ci`, `fecha`, `hora`, `tipo`. **4,4 millones de filas.** Sin baja lógica | reloj · archivo (.csv o .dat del USB) · alta manual · SIA |
+| `asistencias` | Marcaciones crudas: `pinReloj`, `fecha`, `hora`, `tipo`. **4,4 millones de filas.** Sin baja lógica | reloj · archivo (.csv o .dat del USB) · alta manual · SIA |
 | `personas` | Padrón local de funcionarios | SIA |
 | `profesiones` | Catálogo | SIA |
 | `horarios` | Horarios: entrada, salida, tolerancias y ventanas de marca. Los de un turno llevan `turno_id` (son de ese turno); los heredados, null. `idHorario` es el código del SIA: solo lo tiene lo migrado | SIA + horarios de los turnos |
@@ -91,7 +91,7 @@ aparte (`sia`) y **solo de lectura**.
    manejan en todo el sistema como **segundos desde medianoche**. El trait
    `App\Traits\ManejaHorasDelDia` se encarga de que escribir en una columna
    `time` no mande un `datetime` (MySQL estricto lo rechaza).
-2. **`ci` no tiene clave foránea.** Una marcación es un hecho: alguien puso el
+2. **`pinReloj` no tiene clave foránea.** Una marcación es un hecho: alguien puso el
    dedo. Si el padrón está desactualizado, la marca igual se guarda y se cuenta
    aparte como huérfana.
 3. **Casi todas las tablas tienen baja lógica** (`deleted_at`) y auditoría de
@@ -317,7 +317,7 @@ Mamoré regenera el código cuando cambia el año de inicio o la dirección
 administrativa. Los tres filtran además por cédula: sola, una cédula equivocada
 del otro lado tocaría el horario de quien no corresponde.
 
-El `POST` es idempotente sobre `(ci, turno, desde)`: reintentarlo no duplica.
+El `POST` es idempotente sobre `(pinReloj, turno, desde)`: reintentarlo no duplica.
 Sin `turnoId` asigna el turno sugerido; si hay varios sugeridos, pide cuál.
 El `PUT` mueve las filas de ese contrato y **crea las que falten**, para el
 contrato anterior a esta integración o aquel cuyo alta falló. El `DELETE` marca
@@ -501,7 +501,7 @@ todos con `X-Auth-Token`:
 **La sincronización no pide rango: baja el buffer completo.** Y no cuesta más
 que pedir un día, porque el protocolo ZK no sabe filtrar: `get_attendance()`
 vuelca todo el historial igual. A cambio, nada queda afuera. Lo que ya está en
-la base se descarta por la terna `(ci, fecha, hora)`, así que **repetir la
+la base se descarta por la terna `(pinReloj, fecha, hora)`, así que **repetir la
 corrida no cambia nada**.
 
 Copiar **nunca borra del reloj**. Vaciar el buffer es una acción aparte, con su

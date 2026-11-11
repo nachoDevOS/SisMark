@@ -34,7 +34,7 @@ class AsignacionTurno extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'ci',
+        'pinReloj',
         'turno_id',
         'desde',
         'hasta',
@@ -71,7 +71,7 @@ class AsignacionTurno extends Model
 
     public function persona(): BelongsTo
     {
-        return $this->belongsTo(Persona::class, 'ci', 'ci');
+        return $this->belongsTo(Persona::class, 'pinReloj', 'ci');
     }
 
     /**
@@ -108,8 +108,8 @@ class AsignacionTurno extends Model
                 ->pluck('id');
 
             $query->where(fn (Builder $sub) => $sub
-                ->where('ci', 'like', "%{$termino}%")
-                ->orWhereIn('ci', $cis)
+                ->where('pinReloj', 'like', "%{$termino}%")
+                ->orWhereIn('pinReloj', $cis)
                 ->orWhereIn('turno_id', $turnos));
         }
 

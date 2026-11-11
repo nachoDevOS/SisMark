@@ -90,7 +90,7 @@ class LicenciaController extends Controller
 
         // La columna «Funcionario» (nombre y cargo) sale de Mamoré y, si el CI no
         // está ahí, de la base local (App\Services\ResolutorNombres).
-        $fichas = $resolutor->fichasPorCi($licencias->pluck('ci'));
+        $fichas = $resolutor->fichasPorCi($licencias->pluck('pinReloj'));
 
         // Para resolver en lote: cuántas solicitudes pendientes —y cuántos
         // días— abarca el filtro entero, no solo esta página. Es lo que ofrece
@@ -151,7 +151,7 @@ class LicenciaController extends Controller
             ->orderBy('fecha')
             ->get();
 
-        $ficha = $resolutor->fichaPorCi(trim((string) $licencia->ci));
+        $ficha = $resolutor->fichaPorCi(trim((string) $licencia->pinReloj));
 
         // Cuántos días esperan decisión: es lo que rotula el botón («Aprobar los
         // 5 días») y lo que se va a modificar realmente.
@@ -166,7 +166,7 @@ class LicenciaController extends Controller
             || $dia->estado === Licencia::RECHAZADO
             || $dia->tipo === Licencia::TIPO_INSTITUCIONAL);
         $saldo = $porHoras->isEmpty() ? null : app(TopePermisos::class)->saldo(
-            trim((string) $licencia->ci),
+            trim((string) $licencia->pinReloj),
             $porHoras->min('fecha'),
             $porHoras->max('fecha'),
             [],
@@ -322,7 +322,7 @@ class LicenciaController extends Controller
 
         foreach ($solicitudes as $licencia) {
             if ($estado === Licencia::APROBADO && $this->excesoAlAprobar($licencia) !== null) {
-                $topadas[] = trim((string) $licencia->ci);
+                $topadas[] = trim((string) $licencia->pinReloj);
 
                 continue;
             }
@@ -377,7 +377,7 @@ class LicenciaController extends Controller
             return null;
         }
 
-        $ci = trim((string) $licencia->ci);
+        $ci = trim((string) $licencia->pinReloj);
         $tope = app(TopePermisos::class);
         // Los días de una solicitud comparten horario: salen del mismo pedido.
         $excesos = $tope->excesos(
@@ -400,7 +400,7 @@ class LicenciaController extends Controller
      */
     private function fichaDelFuncionario(Licencia $licencia): string
     {
-        $ci = trim((string) $licencia->ci);
+        $ci = trim((string) $licencia->pinReloj);
 
         // El ancla deja abierta la solapa de licencias al llegar.
         return $licencia->persona
@@ -1153,7 +1153,7 @@ class LicenciaController extends Controller
         return AsignacionHorario::query()
             ->join('horarios', 'horarios.id', '=', 'asignacion_horarios.horario_id')
             ->whereNull('horarios.deleted_at')
-            ->where('asignacion_horarios.ci', $ci)
+            ->where('asignacion_horarios.pinReloj', $ci)
             ->where('asignacion_horarios.hasta', '<', today()->toDateString())
             ->count();
     }

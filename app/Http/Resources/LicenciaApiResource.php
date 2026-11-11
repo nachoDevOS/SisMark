@@ -58,6 +58,10 @@ class LicenciaApiResource extends JsonResource
             // cuenta contra el tope.
             'tipo' => $this->tipo,
             'tipoEtiqueta' => $this->tipo_etiqueta,
+            // Dónde nació: `mamore` si la pidió el funcionario desde su perfil,
+            // `propio` si la cargó Recursos Humanos acá, `sia` si es histórica.
+            // El consumidor solo ofrece imprimir y dar de baja las suyas.
+            'origen' => $this->origen,
             'motivo' => $this->motivo ?: null,
             // El estado viaja aunque no esté aprobada: el funcionario tiene que
             // ver en qué quedó lo que pidió. El filtro de «solo aprobadas» es del

@@ -25,7 +25,7 @@ use Illuminate\Support\Carbon;
  * **Se baja el buffer completo, sin rango.** El protocolo ZK vuelca todo el
  * historial en cada lectura, así que pedir un rango no le ahorraba trabajo al
  * reloj: solo descartaba después. Sin rango no queda nada afuera, lo que ya
- * está en la base se descarta por la terna `(ci, fecha, hora)`, y la corrida es
+ * está en la base se descarta por la terna `(pinReloj, fecha, hora)`, y la corrida es
  * idempotente. Con eso desaparece también el tope de días hacia atrás que hacía
  * falta cuando el rango arrancaba en la última corrida exitosa: un equipo que
  * estuvo meses caído se pone al día en la primera lectura, sin cálculo previo.

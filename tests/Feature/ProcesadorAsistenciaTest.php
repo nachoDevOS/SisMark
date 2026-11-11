@@ -14,7 +14,7 @@ beforeEach(function (): void {
 
     // Antes del turno: lo heredado del SIA, lunes de 09:00 a 17:00.
     AsignacionHorario::factory()->create([
-        'ci' => '111', 'horario_id' => horario(2, '09:00', '17:00')->id,
+        'pinReloj' => '111', 'horario_id' => horario(2, '09:00', '17:00')->id,
         'desde' => '2026-01-01', 'hasta' => '2026-12-31',
     ]);
 
@@ -28,7 +28,7 @@ beforeEach(function (): void {
 function marcar(string $fecha, array $horas): void
 {
     foreach ($horas as $hora) {
-        Asistencia::factory()->create(['ci' => '111', 'fecha' => $fecha, 'hora' => "{$hora}:00"]);
+        Asistencia::factory()->create(['pinReloj' => '111', 'fecha' => $fecha, 'hora' => "{$hora}:00"]);
     }
 }
 
@@ -105,11 +105,11 @@ test('con dos licencias el mismo día, cada una va en su renglón dentro de las 
     $hora = fn (string $hm): string => "1899-12-30 {$hm}:00";
 
     Licencia::factory()->create([
-        'ci' => '111', 'fecha' => '2026-10-19', 'horario_id' => $lunes->id, 'tCompleto' => false,
+        'pinReloj' => '111', 'fecha' => '2026-10-19', 'horario_id' => $lunes->id, 'tCompleto' => false,
         'lEntra' => $hora('08:00'), 'lSale' => $hora('12:00'), 'goceHaberes' => true, 'motivo' => 'TRÁMITE', 'tipo' => Licencia::TIPO_PERSONAL,
     ]);
     Licencia::factory()->create([
-        'ci' => '111', 'fecha' => '2026-10-19', 'horario_id' => $lunes->id, 'tCompleto' => false,
+        'pinReloj' => '111', 'fecha' => '2026-10-19', 'horario_id' => $lunes->id, 'tCompleto' => false,
         'lEntra' => $hora('12:00'), 'lSale' => $hora('16:00'), 'goceHaberes' => false, 'motivo' => 'DÍA DEL PADRE', 'tipo' => Licencia::TIPO_PERSONAL,
     ]);
 

@@ -26,7 +26,7 @@ use Throwable;
  * cuesta más que pedir un día, porque el protocolo ZK no sabe filtrar —
  * `get_attendance()` vuelca todo el historial igual, y el rango solo recortaba
  * después—. A cambio, nada queda afuera: lo que el equipo tenga guardado entra,
- * y lo que ya está en la base se descarta por la terna `(ci, fecha, hora)`. La
+ * y lo que ya está en la base se descarta por la terna `(pinReloj, fecha, hora)`. La
  * corrida es idempotente: repetirla no cambia nada.
  *
  * El rango sí se sigue usando para **ver y exportar** ({@see marcaciones()}),
@@ -136,7 +136,7 @@ class SincronizadorEquipos
         $todas = $lectura['marcaciones'];
 
         $filas = array_map(fn (array $marcacion): array => [
-            'ci' => $marcacion['user_id'] ?? null,
+            'pinReloj' => $marcacion['user_id'] ?? null,
             'momento' => filled($marcacion['timestamp'] ?? null) ? Carbon::parse($marcacion['timestamp']) : null,
         ], $todas);
 
@@ -179,7 +179,7 @@ class SincronizadorEquipos
      * sin equipo porque el archivo no dice de qué reloj salió; las marcaciones
      * quedan atadas solo a esta entrada de la bitácora.
      *
-     * @param  list<array{ci: ?string, momento: ?Carbon}>  $filas
+     * @param  list<array{pinReloj: ?string, momento: ?Carbon}>  $filas
      * @return array{insertadas: int, existentes: int, sinFuncionario: int, invalidas: int}
      */
     public function importar(array $filas, string $motivo, string $archivo): array
@@ -205,7 +205,7 @@ class SincronizadorEquipos
      * siempre, y las marcaciones que alcanzaron a entrar siguen apuntando a
      * ella.
      *
-     * @param  list<array{ci: ?string, momento: ?Carbon}>  $filas
+     * @param  list<array{pinReloj: ?string, momento: ?Carbon}>  $filas
      * @param  array<string, mixed>  $extra
      * @return array{0: EquipoAuditoria, 1: array{insertadas: int, existentes: int, sinFuncionario: int, invalidas: int}}
      */

@@ -29,7 +29,7 @@ instanciar un modelo por fila (Asistencia ~4.4M filas).
 | Tablas | PascalCase (`Personas`, `DiaTurnos`) | **minúscula plural** (`personas`, `horarios`) |
 | Columnas | PascalCase (`CodigoProfesion`, `IdPersona`) | **camelCase** (`codigoProfesion`, `ci`) |
 
-Renombres fijos: `IdPersona` → `ci`, `CorreoE` → `correo`. Cada comando lleva un
+Renombres fijos: `IdPersona` → `ci` en `personas` y `pinReloj` en marcaciones, licencias y horarios, `CorreoE` → `correo`. Cada comando lleva un
 array `MAPA` (columna origen ⇒ columna local) que hace la traducción y recorta
 el relleno de espacios de los `char()` del SIA.
 
@@ -189,11 +189,11 @@ Una tabla en cero es un comando que no se corrió o que falló. Si `licencias` o
 | SIA (origen) | Tabla local | Comando | Clave de upsert |
 |---|---|---|---|
 | `Personas` | `personas` | `sia:migrar-personas` | `ci` |
-| `Asistencia` | `asistencias` | `sia:migrar-marcaciones` | `ci + fecha + hora` |
+| `Asistencia` | `asistencias` | `sia:migrar-marcaciones` | `pinReloj + fecha + hora` |
 | `Profesiones` | `profesiones` | `sia:migrar-profesiones` | `codigoProfesion` |
 | `DiaTurnos` | `horarios` | `sia:migrar-horarios` | `idHorario` |
-| `Licencias` | `licencias` | `sia:migrar-licencias` | `ci + fecha + idHorario` |
-| `AsignacionTurnos` | `asignacion_horarios` | `sia:migrar-asignacion-horarios` | `ci + idHorario + desde` |
+| `Licencias` | `licencias` | `sia:migrar-licencias` | `pinReloj + fecha + idHorario` |
+| `AsignacionTurnos` | `asignacion_horarios` | `sia:migrar-asignacion-horarios` | `pinReloj + idHorario + desde` |
 
 `licencias` y `asignacion_horarios` conservan `idHorario` **y** tienen la FK `horario_id`
 → `horarios.id`, que el comando resuelve cruzando `idHorario` contra `horarios` (por eso

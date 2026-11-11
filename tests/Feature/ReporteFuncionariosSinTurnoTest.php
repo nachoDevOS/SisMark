@@ -11,8 +11,8 @@ beforeEach(function (): void {
     config(['services.mamore.url' => 'https://mamore.test/api', 'services.mamore.token' => 'token']);
 
     // 111 tiene horario hoy; a 222 se le venció.
-    AsignacionHorario::factory()->create(['ci' => '111']);
-    AsignacionHorario::factory()->vencida()->create(['ci' => '222', 'hasta' => '2026-09-30']);
+    AsignacionHorario::factory()->create(['pinReloj' => '111']);
+    AsignacionHorario::factory()->vencida()->create(['pinReloj' => '222', 'hasta' => '2026-09-30']);
 });
 
 /**

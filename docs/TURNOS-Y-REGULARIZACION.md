@@ -244,6 +244,6 @@ ajustarla: agrupado por contrato, sin pliegue ni extras.
 3. **«Concluir» no tiene tope:** acepta una fecha posterior al fin actual y estira el
    turno sin revisar choques ni el contrato.
 4. **Eliminar y volver a cargar el mismo turno con el mismo inicio** choca con la única
-   `(ci, horario_id, desde)`, que incluye los borrados; la pantalla no tiene «restaurar».
+   `(pinReloj, horario_id, desde)`, que incluye los borrados; la pantalla no tiene «restaurar».
 5. **Dos turnos sugeridos:** Mamoré no puede asignar solo el turno de un contrato sin
    nada atado. Con uno solo sugerido lo haría (decisión de RRHH).

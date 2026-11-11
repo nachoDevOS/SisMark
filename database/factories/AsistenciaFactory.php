@@ -18,7 +18,7 @@ class AsistenciaFactory extends Factory
     public function definition(): array
     {
         return [
-            'ci' => (string) fake()->unique()->numberBetween(1, 9999999),
+            'pinReloj' => (string) fake()->unique()->numberBetween(1, 9999999),
             'fecha' => today(),
             'hora' => fake()->time('H:i:s'),
             'tipo' => Asistencia::TIPO_RELOJ,

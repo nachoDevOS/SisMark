@@ -24,7 +24,7 @@ class LicenciaFactory extends Factory
             'solicitud' => (string) Str::ulid(),
             'usuario' => fake()->name(),
             'fecha' => fake()->dateTimeBetween('-1 year', 'now')->format('Y-m-d'),
-            'ci' => (string) fake()->unique()->numberBetween(1000000, 9999999),
+            'pinReloj' => (string) fake()->unique()->numberBetween(1000000, 9999999),
             'horario_id' => Horario::factory(),
             // El horario va por la FK; `idHorario` solo existe en lo migrado del SIA.
             'idHorario' => null,

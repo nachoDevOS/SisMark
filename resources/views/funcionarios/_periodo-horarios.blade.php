@@ -43,7 +43,7 @@
                     @if ($situacion !== 'vencida')
                         @can('update', $asignacionTurno)
                             <x-boton-concluir :accion="route('turnos-asignados.concluir', $asignacionTurno)"
-                                              :mensaje="'Turno «'.$asignacionTurno->turno?->nombre.'» de CI '.trim((string) $asignacionTurno->ci).'.'"
+                                              :mensaje="'Turno «'.$asignacionTurno->turno?->nombre.'» de CI '.trim((string) $asignacionTurno->pinReloj).'.'"
                                               origen="{{ $origenFicha ?? '' }}" etiqueta="Concluir turno" />
                         @endcan
                     @endif
@@ -95,7 +95,7 @@
                     @if ($asignacion->situacion !== 'vencida')
                         @can('update', $asignacion)
                             <x-boton-concluir :accion="route('horarios-asignados.concluir', $asignacion)"
-                                              :mensaje="'Horario «'.trim((string) $asignacion->horario?->nombreHorario).'» de CI '.trim((string) $asignacion->ci).'.'"
+                                              :mensaje="'Horario «'.trim((string) $asignacion->horario?->nombreHorario).'» de CI '.trim((string) $asignacion->pinReloj).'.'"
                                               origen="{{ $origenFicha ?? '' }}" />
                         @endcan
                     @endif

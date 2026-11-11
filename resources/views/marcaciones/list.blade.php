@@ -30,7 +30,7 @@
                 <tr>
                     <td>{{ $marcacion->id }}</td>
                     <td>
-                        @php($ficha = $fichas[trim((string) $marcacion->ci)] ?? null)
+                        @php($ficha = $fichas[trim((string) $marcacion->pinReloj)] ?? null)
                         @if ($ficha)
                             {{-- Mismo patrón que el listado de funcionarios. La foto
                                  viaja en la misma ficha cacheada que ya trae el
@@ -43,7 +43,7 @@
                                 <div>
                                     <div class="persona-nombre">{{ $ficha['nombre'] }}</div>
                                     <div class="persona-meta">
-                                        {{ trim((string) $marcacion->ci) }}
+                                        {{ trim((string) $marcacion->pinReloj) }}
                                         @if (!empty($ficha['cargo']))
                                             <br>{{ $ficha['cargo'] }}
                                         @endif
@@ -57,7 +57,7 @@
                                 <x-persona-avatar />
                                 <div>
                                     <div class="persona-nombre" style="color: var(--muted); font-style: italic;">Sin persona</div>
-                                    <div class="persona-meta">{{ trim((string) $marcacion->ci) }}</div>
+                                    <div class="persona-meta">{{ trim((string) $marcacion->pinReloj) }}</div>
                                 </div>
                             </div>
                         @endif

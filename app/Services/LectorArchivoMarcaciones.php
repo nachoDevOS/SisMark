@@ -29,7 +29,7 @@ class LectorArchivoMarcaciones
      * descarta sin contarla. El resto de filas ilegibles salen con `momento`
      * nulo, para que {@see RegistroAsistencia} las cuente como inválidas.
      *
-     * @return list<array{ci: ?string, momento: ?Carbon}>
+     * @return list<array{pinReloj: ?string, momento: ?Carbon}>
      */
     public function leer(string $ruta): array
     {
@@ -65,7 +65,7 @@ class LectorArchivoMarcaciones
             $esPrimeraFila = false;
 
             $filas[] = [
-                'ci' => $ci,
+                'pinReloj' => $ci,
                 'momento' => $fecha && $hora ? $fecha->copy()->setTime($hora->hour, $hora->minute, $hora->second) : null,
             ];
         }

@@ -33,7 +33,7 @@ test('asignar un turno crea la cabecera y un horario asignado por día', functio
 
     $asignacion = AsignacionTurno::query()->sole();
 
-    expect($asignacion->ci)->toBe('111')
+    expect($asignacion->pinReloj)->toBe('111')
         ->and($asignacion->desde->toDateString())->toBe('2026-10-20')
         ->and($asignacion->hasta->toDateString())->toBe('2026-12-31')
         ->and($asignacion->horariosAsignados)->toHaveCount(5)
@@ -58,7 +58,7 @@ test('la fecha de fin no puede ser anterior a la de inicio', function (): void {
 
 test('lo heredado que seguía en pie termina el día anterior al turno', function (): void {
     $heredado = AsignacionHorario::factory()->create([
-        'ci' => '111', 'horario_id' => $this->turno->horarios->first()->id,
+        'pinReloj' => '111', 'horario_id' => $this->turno->horarios->first()->id,
         'desde' => '2026-01-01', 'hasta' => '2026-12-31',
     ]);
 
@@ -72,7 +72,7 @@ test('rechaza lo que no se puede asignar', function (string $escenario, string $
     match ($escenario) {
         'solapado' => app(AsignadorTurnos::class)->asignar('111', $this->turno, Carbon::parse('2026-11-01'), Carbon::parse('2027-01-31')),
         'heredado' => AsignacionHorario::factory()->create([
-            'ci' => '111', 'horario_id' => $this->turno->horarios->first()->id, 'desde' => '2026-11-05', 'hasta' => '2026-12-31',
+            'pinReloj' => '111', 'horario_id' => $this->turno->horarios->first()->id, 'desde' => '2026-11-05', 'hasta' => '2026-12-31',
         ]),
         'horario eliminado' => $this->turno->horarios->first()->delete(),
     };
@@ -146,7 +146,7 @@ test('los días de un turno no se concluyen ni eliminan sueltos, ni siendo Admin
 
 test('lo heredado del sistema anterior sí se concluye día por día', function (): void {
     $heredado = AsignacionHorario::factory()->create([
-        'ci' => '111', 'horario_id' => $this->turno->horarios->first()->id,
+        'pinReloj' => '111', 'horario_id' => $this->turno->horarios->first()->id,
         'desde' => '2026-01-01', 'hasta' => '2026-12-31',
     ]);
 
@@ -193,11 +193,11 @@ test('el modal de la ficha guía en cuatro pasos sin repetir los datos del funci
 test('la ficha de asignación informa los horarios del sistema anterior que siguen en pie', function (): void {
     Carbon::setTestNow('2026-10-15');
     AsignacionHorario::factory()->create([
-        'ci' => '7633685', 'horario_id' => horario(2)->id, 'desde' => '2026-01-05', 'hasta' => '2026-12-31',
+        'pinReloj' => '7633685', 'horario_id' => horario(2)->id, 'desde' => '2026-01-05', 'hasta' => '2026-12-31',
     ]);
     // Uno vencido no cuenta: ya no controla nada.
     AsignacionHorario::factory()->create([
-        'ci' => '7633685', 'horario_id' => horario(3)->id, 'desde' => '2025-04-01', 'hasta' => '2025-12-31',
+        'pinReloj' => '7633685', 'horario_id' => horario(3)->id, 'desde' => '2025-04-01', 'hasta' => '2025-12-31',
     ]);
 
     $this->actingAs(superAdmin())

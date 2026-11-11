@@ -53,7 +53,7 @@ function horarioTodoElAnio(): void
 {
     foreach (range(2, 6) as $dia) {
         AsignacionHorario::factory()->create([
-            'ci' => '111', 'horario_id' => horario($dia)->id, 'desde' => '2026-01-01', 'hasta' => '2026-12-31',
+            'pinReloj' => '111', 'horario_id' => horario($dia)->id, 'desde' => '2026-01-01', 'hasta' => '2026-12-31',
         ]);
     }
 }
@@ -258,7 +258,7 @@ test('la API anota lo pedido dentro del plazo', function (): void {
 
     pedirDesdeMamore('2026-10-26', '2026-10-26')->assertCreated();
 
-    expect(Licencia::where('ci', '111')->count())->toBe(1);
+    expect(Licencia::where('pinReloj', '111')->count())->toBe(1);
 });
 
 // --- Desde SisMark -------------------------------------------------------------
@@ -296,7 +296,7 @@ test('con el permiso hay que marcar la casilla: ni el Administrador lo pasa sin 
 
     licenciarDesdeSismark('2026-10-13', '2026-10-13', ['fueraDePlazo' => 1])->assertSessionHasNoErrors();
 
-    expect(Licencia::where('ci', '111')->where('fecha', 'like', '2026-10-13%')->count())->toBe(1);
+    expect(Licencia::where('pinReloj', '111')->where('fecha', 'like', '2026-10-13%')->count())->toBe(1);
 })->with(['admin', 'permiso']);
 
 test('dentro del plazo Recursos Humanos anota sin marcar nada', function (): void {
@@ -306,7 +306,7 @@ test('dentro del plazo Recursos Humanos anota sin marcar nada', function (): voi
 
     licenciarDesdeSismark('2026-10-26', '2026-10-30')->assertSessionHasNoErrors();
 
-    expect(Licencia::where('ci', '111')->count())->toBe(5);
+    expect(Licencia::where('pinReloj', '111')->count())->toBe(5);
 });
 
 test('el formulario avisa el plazo y ofrece la casilla solo a quien puede usarla', function (): void {

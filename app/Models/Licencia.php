@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
  * Licencia/permiso en la base local (MySQL), migrada desde «Licencias» del SIA.
  *
  * Conexión por defecto (MySQL), con id propio, timestamps y eliminación lógica.
- * El carnet vive en `ci` (en el SIA era IdPersona). `lEntra`/`lSale` son
+ * El número del reloj vive en `pinReloj` (en el SIA era IdPersona). `lEntra`/`lSale` son
  * columnas `time`: guardan **solo la hora**, porque el día ya lo pone `fecha`.
  * El cast sigue siendo `datetime` para que se sigan leyendo como Carbon —todo
  * el sistema las consume con `->format('H:i')`—; la fecha que Carbon les pone
@@ -117,7 +117,7 @@ class Licencia extends Model
         'tipo',
         'usuario',
         'fecha',
-        'ci',
+        'pinReloj',
         // `idHorario` queda fuera a propósito: es histórico del SIA, el sistema
         // referencia el horario por la FK `horario_id`.
         'horario_id',
@@ -174,7 +174,7 @@ class Licencia extends Model
 
     public function persona(): BelongsTo
     {
-        return $this->belongsTo(Persona::class, 'ci', 'ci');
+        return $this->belongsTo(Persona::class, 'pinReloj', 'ci');
     }
 
     public function horario(): BelongsTo
@@ -208,7 +208,7 @@ class Licencia extends Model
      * por carnet.
      *
      * Lo migrado del SIA lleva su propio id como solicitud, así que cada fila
-     * histórica es su propia licencia. Agruparlas por `ci` + `fechaPedido` —que
+     * histórica es su propia licencia. Agruparlas por `pinReloj` + `fechaPedido` —que
      * fue el primer intento— junta cosas que no van juntas: el 62% de esas filas
      * viene sin hora en `fechaPedido`, y así un grupo llegaba a 10.308 filas
      * separadas por hasta 20 años.
@@ -790,9 +790,9 @@ class Licencia extends Model
                 ->pluck('ci');
 
             $query->where(fn (Builder $sub) => $sub
-                ->where('ci', 'like', "%{$termino}%")
+                ->where('pinReloj', 'like', "%{$termino}%")
                 ->orWhere('motivo', 'like', "%{$termino}%")
-                ->orWhereIn('ci', $cis));
+                ->orWhereIn('pinReloj', $cis));
         }
 
         return $query;
