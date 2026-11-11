@@ -109,7 +109,7 @@ class ExcelMarcacionesProcesadas
     private function escribirEncabezado(Worksheet $hoja, array $persona, string $desde, string $hasta): int
     {
         $nombreEmpleado = $persona['nombreFormal'] ?: $persona['nombre'];
-        $pin = $persona['pinReloj'] ?: '—';
+        $pin = $persona['pinSia'] ?: '—';
         $cargo = $persona['cargo'] ?? null;
         $direccionAdmin = $persona['direccion'] ?? null;
         $desdeFmt = $desde !== '' ? Carbon::parse($desde)->format('j/n/Y') : '—';

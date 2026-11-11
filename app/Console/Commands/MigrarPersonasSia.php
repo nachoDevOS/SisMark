@@ -35,7 +35,7 @@ class MigrarPersonasSia extends Command
         'Direccion' => 'direccion',
         'CorreoE' => 'correo',
         'MarcaDirecta' => 'marcaDirecta',
-        'PinReloj' => 'pinReloj',
+        'PinReloj' => 'pinSia',
     ];
 
     /**

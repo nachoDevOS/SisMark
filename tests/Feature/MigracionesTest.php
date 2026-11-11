@@ -14,5 +14,6 @@ test('todas las migraciones levantan la base de cero', function (): void {
         ->and(Schema::hasTable('asignacion_turnos'))->toBeTrue()
         ->and(Schema::hasColumns('asignacion_horarios', ['asignacion_turno_id', 'desde', 'hasta']))->toBeTrue()
         ->and(Schema::hasColumns('configuraciones', ['vigente_desde', 'vigente_hasta', 'motivo']))->toBeTrue()
-        ->and(Schema::hasColumn('horarios', 'sugerido'))->toBeFalse();
+        ->and(Schema::hasColumn('horarios', 'sugerido'))->toBeFalse()
+        ->and(Schema::hasColumn('personas', 'pinSia'))->toBeTrue();
 });

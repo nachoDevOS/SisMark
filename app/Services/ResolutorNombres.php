@@ -17,10 +17,10 @@ use Illuminate\Support\Facades\Cache;
  * API fila por fila.
  *
  * La ficha tiene la misma forma que las filas de {@see DirectorioMamore}:
- * `ci`, `nombre`, `cargo`, `direccion`, `pinReloj`, `conContrato`, `image`,
+ * `ci`, `nombre`, `cargo`, `direccion`, `pinSia`, `conContrato`, `image`,
  * `imageThumb`, `origen`.
  *
- * @phpstan-type Ficha array{ci: string, nombre: string, nombreFormal: string, cargo: ?string, direccion: ?string, pinReloj: string, conContrato: ?bool, image: ?string, imageThumb: ?string, origen: string}
+ * @phpstan-type Ficha array{ci: string, nombre: string, nombreFormal: string, cargo: ?string, direccion: ?string, pinSia: string, conContrato: ?bool, image: ?string, imageThumb: ?string, origen: string}
  */
 class ResolutorNombres
 {
@@ -151,7 +151,7 @@ class ResolutorNombres
      */
     private function claveCache(string $ci): string
     {
-        return 'mamore.ficha.v6.'.$ci;
+        return 'mamore.ficha.v7.'.$ci;
     }
 
     /**
@@ -170,7 +170,7 @@ class ResolutorNombres
             'nombreFormal' => $fila['nombreFormal'] ?: $fila['nombre'],
             'cargo' => $fila['cargo'] ?: null,
             'direccion' => $fila['direccion'] ?: null,
-            'pinReloj' => $fila['pinReloj'],
+            'pinSia' => $fila['pinSia'],
             'conContrato' => $fila['conContrato'],
             // Extensión del carnet: solo la tiene Mamoré.
             'extension' => $fila['extension'] ?? null,
@@ -206,7 +206,7 @@ class ResolutorNombres
                 ->implode(' ') ?: ($persona->nombre_completo ?: '—'),
             'cargo' => null,
             'direccion' => null,
-            'pinReloj' => trim((string) $persona->pinReloj),
+            'pinSia' => trim((string) $persona->pinSia),
             'conContrato' => null,
             // SIA no guarda la extensión del carnet; `origenId` es lo más
             // parecido que tiene, pero es otro dato y no se lo hace pasar por

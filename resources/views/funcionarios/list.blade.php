@@ -94,7 +94,7 @@
                             <div class="persona-meta">{{ $persona['edad'] }} años</div>
                         @endif
                     </td>
-                    <td>{{ $persona['pinReloj'] ?: 'Sin PIN' }}</td>
+                    <td>{{ $persona['pinSia'] ?: 'Sin PIN' }}</td>
                     <td class="acciones">
                         @if ($muestraUltimoHorario && $persona['ci'] !== '' && auth()->user()->can('create', \App\Models\AsignacionTurno::class))
                             <a href="{{ route('turnos-asignados.create', ['ci' => $persona['ci']]) }}" class="btn-icon" title="Asignar turno" aria-label="Asignar turno"><x-heroicon-o-calendar-days /></a>

@@ -347,7 +347,7 @@ class PersonaController extends Controller
                 ->implode(' ') ?: '—',
             'cargo' => null,
             'direccion' => null,
-            'pinReloj' => trim((string) $persona->pinReloj),
+            'pinSia' => trim((string) $persona->pinSia),
         ];
 
         return view('reportes.marcaciones.sinProcesar.print', [
@@ -410,7 +410,7 @@ class PersonaController extends Controller
                 'ci' => trim((string) $persona->ci),
                 'nombre' => $persona->nombre_completo ?: '—',
                 'profesion' => trim((string) $persona->profesion?->nombreProfesion),
-                'pinReloj' => trim((string) $persona->pinReloj),
+                'pinSia' => trim((string) $persona->pinSia),
                 'nacimiento' => $persona->fechaNacimiento?->format('d/m/Y'),
                 'edad' => $persona->fechaNacimiento?->age,
                 'ver' => route('funcionarios.show', $persona),

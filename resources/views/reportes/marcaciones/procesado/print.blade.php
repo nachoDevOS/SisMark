@@ -33,7 +33,7 @@
     // $persona es la ficha resuelta (Mamoré, con la base local como respaldo).
     // El reporte imprime «Apellidos Nombres», como el sistema de escritorio viejo.
     $nombreEmpleado = $persona['nombreFormal'] ?: $persona['nombre'];
-    $pin = $persona['pinReloj'] ?: '—';
+    $pin = $persona['pinSia'] ?: '—';
     $cargo = $persona['cargo'] ?? null;
     $direccionAdmin = $persona['direccion'] ?? null;
     $desdeFmt = $desde ? Carbon::parse($desde)->format('j/n/Y') : '—';

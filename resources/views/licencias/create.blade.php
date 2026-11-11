@@ -651,7 +651,7 @@
                         </div>
                         <div>
                             <dt>PIN reloj</dt>
-                            <dd>{{ $persona['pinReloj'] ?: 'Sin PIN' }}</dd>
+                            <dd>{{ $persona['pinSia'] ?: 'Sin PIN' }}</dd>
                         </div>
                         <div>
                             <dt>Contrato en esas fechas</dt>

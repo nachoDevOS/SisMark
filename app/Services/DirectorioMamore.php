@@ -11,13 +11,13 @@ use Illuminate\Support\Str;
 /**
  * Directorio de funcionarios servido únicamente por la API de Mamoré: búsqueda
  * por CI o nombre y ficha por cédula, ya normalizadas a la forma que consumen
- * las vistas (`id`, `ci`, `nombre`, `profesion`, `pinReloj`, `nacimiento`,
+ * las vistas (`id`, `ci`, `nombre`, `profesion`, `pinSia`, `nacimiento`,
  * `edad`, `ver`).
  *
  * No consulta la base local `personas`: para las pantallas que lo usan, Mamoré
  * es la única fuente de datos personales.
  *
- * @phpstan-type FilaFuncionario array{id: mixed, ci: string, nombre: string, profesion: string, pinReloj: string, nacimiento: ?string, edad: ?int, ver: ?string}
+ * @phpstan-type FilaFuncionario array{id: mixed, ci: string, nombre: string, profesion: string, pinSia: string, nacimiento: ?string, edad: ?int, ver: ?string}
  */
 class DirectorioMamore
 {
@@ -440,8 +440,9 @@ class DirectorioMamore
             'profesion' => trim((string) ($persona['profession'] ?? '')),
             // «femenino» o «masculino», como lo guarda Mamoré; `null` si no lo tiene.
             'genero' => in_array($persona['gender'] ?? null, ['femenino', 'masculino'], true) ? $persona['gender'] : null,
-            // En Mamoré el PIN del reloj es la misma cédula.
-            'pinReloj' => $ci,
+            // `pinSia`: Mamoré no tiene el PIN del SIA, así que va la cédula,
+            // que es el número con el que la persona marca en el reloj.
+            'pinSia' => $ci,
             'nacimiento' => $nacimiento?->format('d/m/Y'),
             'edad' => $nacimiento?->age,
             'ver' => $ci !== '' ? route('funcionarios.mamore', ['ci' => $ci]) : null,

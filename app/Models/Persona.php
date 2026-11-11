@@ -53,7 +53,7 @@ class Persona extends Model
         'direccion',
         'correo',
         'marcaDirecta',
-        'pinReloj',
+        'pinSia',
         'observacion',
         'estado',
     ];

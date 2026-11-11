@@ -27,7 +27,7 @@ class PersonaFactory extends Factory
             'estadoCivil' => 'S',
             'codigoProfesion' => '01',
             'marcaDirecta' => false,
-            'pinReloj' => (string) fake()->unique()->numberBetween(8001, 8500),
+            'pinSia' => (string) fake()->unique()->numberBetween(8001, 8500),
         ];
     }
 }

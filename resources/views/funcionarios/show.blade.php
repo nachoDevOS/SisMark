@@ -105,7 +105,7 @@
             <h2>Control de asistencia</h2>
             <dl class="datos">
                 <dt>PIN reloj lector de huellas</dt>
-                <dd>{{ trim((string) $persona->pinReloj) ?: 'Sin PIN' }}</dd>
+                <dd>{{ trim((string) $persona->pinSia) ?: 'Sin PIN' }}</dd>
 
                 <dt>Puede marcar con contraseña</dt>
                 <dd>

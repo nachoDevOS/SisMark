@@ -30,7 +30,7 @@
                  más detalle y repetirlo acá le roba lugar a la tabla. --}}
             @if ($conEncabezado ?? true)
                 <strong>{{ $nombreEmpleado ?: 'Funcionario' }}</strong> · CI {{ $persona['ci'] }} ·
-                PIN reloj {{ $persona['pinReloj'] ?: '—' }}<br>
+                PIN reloj {{ $persona['pinSia'] ?: '—' }}<br>
                 @if (!empty($persona['cargo']))
                     <span style="color: var(--muted);">
                         {{ $persona['cargo'] }}{{ empty($persona['direccion']) ? '' : ' · '.$persona['direccion'] }}

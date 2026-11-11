@@ -79,7 +79,7 @@ class ReporteMarcacionController extends Controller
 
         return response()->json($funcionarios->map(function (Persona $persona): array {
             $ci = trim((string) $persona->ci);
-            $pin = trim((string) $persona->pinReloj);
+            $pin = trim((string) $persona->pinSia);
             $nombre = $persona->nombre_completo ?: 'Sin nombre';
 
             return [

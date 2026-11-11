@@ -437,7 +437,7 @@ class AsistenciaFuncionarioController extends Controller
                     // «Apellidos Nombres», que es como rotula el reporte
                     // impreso, heredado del sistema de escritorio viejo.
                     'nombreFormal' => $ficha['nombreFormal'] ?? ($ficha['nombre'] ?? null),
-                    'pinReloj' => $ficha['pinReloj'] ?? null,
+                    'pinSia' => $ficha['pinSia'] ?? null,
                     'cargo' => $ficha['cargo'] ?? null,
                     'direccion' => $ficha['direccion'] ?? null,
                 ]]),
