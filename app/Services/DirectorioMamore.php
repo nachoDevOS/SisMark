@@ -256,8 +256,9 @@ class DirectorioMamore
             }
         }
 
-        // Sin cédula no hay con qué cruzar las marcaciones: la tabla local de
-        // asistencia se indexa por CI y nada más.
+        // Sin número de reloj no hay con qué cruzar las marcaciones: la tabla
+        // local de asistencia se indexa por `pinReloj` y nada más. Queda afuera
+        // quien en Mamoré tiene el carnet con letras o símbolos.
         //
         // El contrato se vuelve a comprobar acá aunque ya se haya pedido
         // `contrato=con`: una API vieja que no conozca el parámetro lo ignora y
@@ -410,7 +411,11 @@ class DirectorioMamore
      */
     public function normalizarPersona(array $persona): array
     {
-        $ci = trim((string) ($persona['ci'] ?? ''));
+        // `ci` es el número con el que SisMark cruza todo (columna `pinReloj`),
+        // así que va el número del reloj de Mamoré y no el carnet. El carnet
+        // viaja aparte, en `carnet` y `ciCompleto`, solo para mostrarlo.
+        $ci = self::pinReloj($persona);
+        $carnet = trim((string) ($persona['ci'] ?? ''));
         $nacimiento = filled($persona['birthday'] ?? null) ? Carbon::parse($persona['birthday']) : null;
         // La API embute el contrato firmado en cada persona (null si no tiene).
         $contrato = is_array($persona['contrato'] ?? null) ? $persona['contrato'] : null;
@@ -419,6 +424,12 @@ class DirectorioMamore
         return [
             'id' => $persona['id'] ?? null,
             'ci' => $ci,
+            // El carnet tal como está en Mamoré, para mostrar. Con complemento
+            // no coincide con `ci` (7609210 y 760921002).
+            'carnet' => $carnet,
+            // `generado` si el número del reloj no es el carnet (tiene
+            // complemento); `ci` si lo es. Solo informativo.
+            'pinRelojOrigen' => trim((string) ($persona['pin_reloj_origen'] ?? '')) ?: null,
             'nombre' => trim((string) ($persona['full_name'] ?? trim(
                 ($persona['first_name'] ?? '').' '.($persona['middle_name'] ?? '').' '
                 .($persona['paternal_surname'] ?? '').' '.($persona['maternal_surname'] ?? '')
@@ -431,17 +442,19 @@ class DirectorioMamore
                 trim((string) ($persona['first_name'] ?? '')),
                 trim((string) ($persona['middle_name'] ?? '')),
             ]))) ?? ''),
-            // Extensión del carnet: el departamento que lo emitió («SC», «BE»).
-            // Es dato de Mamoré y de nadie más — la tabla local `personas` no
-            // tiene la columna—, así que en la ficha local se resuelve por API.
+            // Complemento del carnet («1B»). Es dato de Mamoré y de nadie más —la
+            // tabla local `personas` no tiene la columna—, así que en la ficha
+            // local se resuelve por API.
             'extension' => trim((string) ($persona['extension'] ?? '')) ?: null,
-            // Cédula con su extensión, tal como Mamoré la arma («7633685 SC»).
+            // Cédula con su complemento, tal como Mamoré la arma («7609210-1B»).
             'ciCompleto' => trim((string) ($persona['full_ci'] ?? '')) ?: null,
+            // Dónde se emitió el carnet («BN», «LP»…): `issued` de Mamoré.
+            'expedido' => trim((string) ($persona['issued'] ?? '')) ?: null,
             'profesion' => trim((string) ($persona['profession'] ?? '')),
             // «femenino» o «masculino», como lo guarda Mamoré; `null` si no lo tiene.
             'genero' => in_array($persona['gender'] ?? null, ['femenino', 'masculino'], true) ? $persona['gender'] : null,
-            // `pinSia`: Mamoré no tiene el PIN del SIA, así que va la cédula,
-            // que es el número con el que la persona marca en el reloj.
+            // `pinSia`: Mamoré no tiene el PIN del SIA, así que va el número con
+            // el que la persona marca en el reloj.
             'pinSia' => $ci,
             'nacimiento' => $nacimiento?->format('d/m/Y'),
             'edad' => $nacimiento?->age,
@@ -489,6 +502,32 @@ class DirectorioMamore
             'image' => $foto,
             'imageThumb' => $this->miniatura($foto),
         ];
+    }
+
+    /**
+     * El número del reloj de una persona cruda de la API: `pin_reloj`, que es
+     * con lo que SisMark guarda y compara (`pinReloj`). Vacío si Mamoré no se
+     * lo pudo asignar (carnet con letras o símbolos): esa persona no se cruza
+     * con nada hasta que se corrija su carnet.
+     *
+     * Si la respuesta ni siquiera trae el campo —Mamoré todavía sin el cambio—
+     * se usa el carnet, como antes.
+     *
+     * @param  array<string, mixed>  $persona
+     */
+    public static function pinReloj(array $persona): string
+    {
+        return trim((string) (array_key_exists('pin_reloj', $persona) ? $persona['pin_reloj'] : ($persona['ci'] ?? '')));
+    }
+
+    /**
+     * Carnet para mostrar: con complemento si Mamoré lo tiene, si no el número.
+     *
+     * @param  array<string, mixed>  $fila  fila normalizada o ficha
+     */
+    public static function carnetParaMostrar(array $fila): string
+    {
+        return trim((string) ($fila['ciCompleto'] ?? '')) ?: (trim((string) ($fila['carnet'] ?? '')) ?: trim((string) ($fila['ci'] ?? '')));
     }
 
     /**
@@ -563,7 +602,7 @@ class DirectorioMamore
      */
     public function etiqueta(array $fila): string
     {
-        $texto = trim((string) ($fila['ci'] ?? '')).' — '.trim((string) ($fila['nombre'] ?? 'Sin nombre'));
+        $texto = self::carnetParaMostrar($fila).' — '.trim((string) ($fila['nombre'] ?? 'Sin nombre'));
         $cargo = trim((string) ($fila['cargo'] ?? ''));
         $direccion = trim((string) ($fila['direccion'] ?? ''));
 
@@ -573,6 +612,13 @@ class DirectorioMamore
 
         if ($direccion !== '') {
             $texto .= ' ('.$direccion.')';
+        }
+
+        // Aparece en la búsqueda para que se vea por qué no sirve: su `id` va
+        // vacío, así que elegirla deja el formulario sin funcionario y no se
+        // guarda nada.
+        if (trim((string) ($fila['ci'] ?? '')) === '') {
+            $texto .= ' — sin número de reloj: corregir el carnet en Mamoré';
         }
 
         return $texto;
@@ -586,7 +632,7 @@ class DirectorioMamore
      */
     private function coincide(array $fila, array $terminos): bool
     {
-        $heno = mb_strtolower($fila['nombre'].' '.$fila['ci']);
+        $heno = mb_strtolower($fila['nombre'].' '.$fila['ci'].' '.($fila['carnet'] ?? ''));
 
         foreach ($terminos as $termino) {
             if (! str_contains($heno, mb_strtolower($termino))) {

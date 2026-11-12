@@ -304,7 +304,9 @@ class PersonaController extends Controller
 
         $persona['image'] = DirectorioMamore::urlDeFoto($persona['image'] ?? null);
 
-        $ciMarcaciones = trim((string) ($persona['ci'] ?? $ci));
+        // Las marcaciones, horarios y licencias se buscan por el número del
+        // reloj, que con complemento no es el carnet.
+        $ciMarcaciones = DirectorioMamore::pinReloj($persona);
         $desde = $request->query('desde', now()->startOfMonth()->toDateString());
         $hasta = $request->query('hasta', now()->toDateString());
         $tipo = $request->query('tipo', '');

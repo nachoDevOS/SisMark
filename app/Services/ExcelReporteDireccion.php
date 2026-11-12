@@ -180,7 +180,7 @@ class ExcelReporteDireccion
 
             $hoja->setCellValue("A{$fila}", $numero + 1);
             $hoja->setCellValueExplicit("B{$fila}", (string) ($persona['nombreFormal'] ?: $persona['nombre']), DataType::TYPE_STRING);
-            $hoja->setCellValueExplicit("C{$fila}", (string) $persona['ci'], DataType::TYPE_STRING);
+            $hoja->setCellValueExplicit("C{$fila}", DirectorioMamore::carnetParaMostrar($persona), DataType::TYPE_STRING);
             $hoja->setCellValueExplicit("D{$fila}", $this->contratos($datos['tramos']), DataType::TYPE_STRING);
 
             // Cruzando meses, el subtotal de la persona va con raya en los

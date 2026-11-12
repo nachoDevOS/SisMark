@@ -124,3 +124,21 @@ test('ya no existe la opción suelta «con contrato sin horario vigente»', func
 
     Http::assertSent(fn (Request $request): bool => $request->method() === 'GET');
 });
+
+test('el listado muestra el carnet con complemento y expedido, y en PIN el número de reloj', function (): void {
+    Http::fake([
+        'mamore.test/*' => Http::response([
+            'data' => [[
+                'id' => 2627, 'ci' => '7609210', 'extension' => '1B', 'full_ci' => '7609210-1B', 'issued' => 'BN',
+                'full_name' => 'JORGE ABREGO', 'pin_reloj' => '760921002', 'pin_reloj_origen' => 'generado',
+            ]],
+            'meta' => ['total' => 1, 'per_page' => 10, 'current_page' => 1],
+        ]),
+    ]);
+
+    $this->actingAs(superAdmin())
+        ->get(route('funcionarios.list'))
+        ->assertOk()
+        ->assertSeeInOrder(['7609210-1B', 'BN', '760921002'])
+        ->assertSee(route('funcionarios.mamore', ['ci' => '760921002']), false);
+});

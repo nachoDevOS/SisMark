@@ -36,7 +36,7 @@
     // prólogo XML del SVG para poder incrustarlo dentro del HTML.
     $qrTexto = "REPORTE DE MARCACIONES - GAD BENI\n"
         ."Funcionario: {$nombreEmpleado}\n"
-        .'CI: '.$persona['ci']." | PIN: {$pin}\n"
+        .'CI: '.\App\Services\DirectorioMamore::carnetParaMostrar($persona)." | PIN: {$pin}\n"
         .($cargo ? "Cargo: {$cargo}\n" : '')
         ."Rango: {$desdeFmt} a {$hastaFmt}\n"
         .'Total: '.$marcaciones->count()."\n"

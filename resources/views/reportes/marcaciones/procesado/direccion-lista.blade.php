@@ -134,7 +134,7 @@
                                     <x-heroicon-s-chevron-right class="pestana-detalle__icono" />
                                     <span>
                                         <strong>{{ $nombre ?: 'Sin nombre' }}</strong><br>
-                                        <small style="color: var(--muted);">CI {{ $persona['ci'] }}</small>
+                                        <small style="color: var(--muted);">CI {{ \App\Services\DirectorioMamore::carnetParaMostrar($persona) }}</small>
                                     </span>
                                 </button>
                             </td>

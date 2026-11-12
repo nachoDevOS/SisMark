@@ -29,7 +29,7 @@
                  Servido dentro de la ficha, la cabecera de arriba ya lo dice con
                  más detalle y repetirlo acá le roba lugar a la tabla. --}}
             @if ($conEncabezado ?? true)
-                <strong>{{ $nombreEmpleado ?: 'Funcionario' }}</strong> · CI {{ $persona['ci'] }} ·
+                <strong>{{ $nombreEmpleado ?: 'Funcionario' }}</strong> · CI {{ \App\Services\DirectorioMamore::carnetParaMostrar($persona) }} ·
                 PIN reloj {{ $persona['pinSia'] ?: '—' }}<br>
                 @if (!empty($persona['cargo']))
                     <span style="color: var(--muted);">

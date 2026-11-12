@@ -3,33 +3,58 @@
 use App\Models\Asistencia;
 use App\Models\Persona;
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
+
+/*
+| La marcación manual se carga con el número de reloj (`pin_reloj`) que Mamoré
+| le dio a la persona, no con el carnet: con complemento son distintos.
+*/
+beforeEach(function (): void {
+    config(['services.mamore.url' => 'https://mamore.test/api', 'services.mamore.token' => 'token']);
+});
+
+/**
+ * Mamoré con dos personas: una sin complemento (su número es el carnet) y una
+ * con número generado. Va aparte del `beforeEach` porque el primer `fake` que
+ * coincide es el que responde, y una prueba necesita a Mamoré caído.
+ */
+function mamoreConDosPersonas(): void
+{
+    Http::fake([
+        'mamore.test/api/people/ci/7633685*' => Http::response(['data' => [
+            'ci' => '7633685', 'full_name' => 'IGNACIO MOLINA GUZMAN', 'pin_reloj' => '7633685', 'pin_reloj_origen' => 'ci',
+        ]]),
+        'mamore.test/api/people/ci/760921002*' => Http::response(['data' => [
+            'ci' => '7609210', 'extension' => '1B', 'full_name' => 'JORGE ABREGO',
+            'pin_reloj' => '760921002', 'pin_reloj_origen' => 'generado',
+        ]]),
+        '*' => Http::response(['message' => 'No encontrado'], 404),
+    ]);
+}
+
+/**
+ * @return array<string, string>
+ */
+function marcacionManual(string $pin, string $observacion = 'Papeleta de salida firmada por el jefe'): array
+{
+    return ['ci' => $pin, 'fecha' => '2026-10-15', 'hora' => '08:00', 'observacion' => $observacion];
+}
 
 test('el motivo de la marcación manual pide al menos 15 caracteres', function (): void {
-    $persona = Persona::factory()->create();
-
+    mamoreConDosPersonas();
     $this->actingAs(superAdmin())
-        ->post(route('marcaciones.store'), [
-            'ci' => $persona->ci,
-            'fecha' => '2026-10-15',
-            'hora' => '08:00',
-            'observacion' => 'Muy corto',
-        ])
+        ->post(route('marcaciones.store'), marcacionManual('7633685', 'Muy corto'))
         ->assertSessionHasErrors('observacion');
 
     expect(Asistencia::query()->count())->toBe(0);
 });
 
 test('la marcación manual guarda quién la cargó y su motivo', function (): void {
-    $persona = Persona::factory()->create();
+    mamoreConDosPersonas();
     $usuario = superAdmin();
 
     $this->actingAs($usuario)
-        ->post(route('marcaciones.store'), [
-            'ci' => $persona->ci,
-            'fecha' => '2026-10-15',
-            'hora' => '08:00',
-            'observacion' => 'Papeleta de salida firmada por el jefe',
-        ])
+        ->post(route('marcaciones.store'), marcacionManual('7633685'))
         ->assertSessionHasNoErrors();
 
     $marcacion = Asistencia::query()->sole();
@@ -39,6 +64,7 @@ test('la marcación manual guarda quién la cargó y su motivo', function (): vo
 });
 
 test('el listado muestra autor y motivo solo en las marcaciones manuales', function (): void {
+    mamoreConDosPersonas();
     $autor = User::factory()->create(['name' => 'Ana Cargadora']);
 
     $this->actingAs($autor);
@@ -57,4 +83,43 @@ test('el listado muestra autor y motivo solo en las marcaciones manuales', funct
         ->assertSee('Ana Cargadora')
         ->assertSee('Equipo caído toda la mañana')
         ->assertDontSee('Nota que no debe verse');
+});
+
+test('acepta el número de reloj que generó Mamoré para un carnet con complemento', function (): void {
+    mamoreConDosPersonas();
+    $this->actingAs(superAdmin())
+        ->post(route('marcaciones.store'), marcacionManual('760921002'))
+        ->assertSessionHasNoErrors();
+
+    expect(Asistencia::query()->sole()->pinReloj)->toBe('760921002');
+});
+
+test('no acepta el carnet aunque esté en la base local del SIA', function (): void {
+    mamoreConDosPersonas();
+    Persona::factory()->create(['ci' => '7609210']);
+
+    $this->actingAs(superAdmin())
+        ->post(route('marcaciones.store'), marcacionManual('7609210'))
+        ->assertSessionHasErrors(['ci' => 'No existe en Mamoré un funcionario con ese número de reloj.']);
+
+    expect(Asistencia::query()->count())->toBe(0);
+});
+
+test('el número de reloj lleva solo dígitos', function (): void {
+    mamoreConDosPersonas();
+    $this->actingAs(superAdmin())
+        ->post(route('marcaciones.store'), marcacionManual('7609210-1B'))
+        ->assertSessionHasErrors(['ci' => 'El número de reloj lleva solo dígitos.']);
+
+    expect(Asistencia::query()->count())->toBe(0);
+});
+
+test('si Mamoré no responde no guarda la marcación', function (): void {
+    Http::fake(['*' => Http::response([], 500)]);
+
+    $this->actingAs(superAdmin())
+        ->post(route('marcaciones.store'), marcacionManual('7633685'))
+        ->assertSessionHasErrors('ci');
+
+    expect(Asistencia::query()->count())->toBe(0);
 });

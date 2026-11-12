@@ -167,7 +167,7 @@ class ExcelFuncionariosSinTurno
         foreach ($filas as $numero => $persona) {
             $valores = [
                 (string) ($persona['nombreFormal'] ?: $persona['nombre']),
-                (string) $persona['ci'],
+                DirectorioMamore::carnetParaMostrar($persona),
                 (string) ($persona['tipoContrato'] ?: '—'),
                 (string) ($persona['cargo'] ?: '—'),
                 (string) ($persona['direccionNombre'] ?: '—'),

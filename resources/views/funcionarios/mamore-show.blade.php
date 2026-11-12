@@ -6,11 +6,15 @@
     // La API entrega el contrato firmado dentro de la persona: null si no tiene.
     $contrato = is_array($persona['contrato'] ?? null) ? $persona['contrato'] : null;
     $enFunciones = (bool) ($persona['has_contract'] ?? ($contrato !== null));
-    $ci = trim((string) ($persona['ci'] ?? ''));
-    // En SisMark la CI es solo el número. Si en Mamoré el campo trae letras o
-    // espacios (el complemento pegado, «10811148 - 1D»), la ficha no encuentra
-    // sus marcaciones ni horarios y no se le puede asignar turno.
-    $ciMalCargada = $ci !== '' && ! ctype_digit($ci);
+    // El número con el que marca en el reloj: con él se buscan sus marcaciones,
+    // horarios y licencias. Con complemento no es el carnet (760921002).
+    $ci = \App\Services\DirectorioMamore::pinReloj($persona);
+    $carnet = trim((string) ($persona['ci'] ?? ''));
+    // Mamoré deja el número del reloj vacío si el carnet trae letras o
+    // espacios (el departamento o el complemento pegado, «10811148 - 1D»): la
+    // ficha no encuentra sus marcaciones ni horarios y no se le puede asignar
+    // turno hasta que se corrija.
+    $ciMalCargada = $ci === '' && $carnet !== '';
 
     // Una fecha del contrato como se escribe acá. En Mamoré `start` y `finish`
     // son columnas `date` sin cast, así que llegan como «2024-01-15».
@@ -47,9 +51,11 @@
             <span class="pill pill--neutro" title="Datos de solo lectura desde el sistema Mamoré">Mamoré</span>
             @if ($ciMalCargada)
                 <span class="pill pill--advertencia"
-                      title="En Mamoré la CI está cargada como «{{ $ci }}»: debe ser solo el número, con el complemento en su campo. Mientras no se corrija en Mamoré, acá no se encuentran sus marcaciones, licencias ni horarios, y no se le puede asignar turno.">
+                      title="En Mamoré la CI está cargada como «{{ $carnet }}»: debe ser solo el número, con el complemento en su campo y el departamento en «Expedido». Mientras no se corrija en Mamoré no tiene número de reloj, así que acá no se encuentran sus marcaciones, licencias ni horarios, y no se le puede asignar turno.">
                     CI mal cargada en Mamoré
                 </span>
+            @elseif ($ci !== $carnet)
+                <span class="pill pill--neutro" title="Tiene complemento, así que en el reloj marca con un número propio y no con su carnet.">Reloj {{ $ci }}</span>
             @endif
         </h1>
         <div class="acciones">

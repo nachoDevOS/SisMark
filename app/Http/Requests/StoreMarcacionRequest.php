@@ -2,13 +2,17 @@
 
 namespace App\Http\Requests;
 
+use App\Exceptions\MamoreException;
 use App\Models\Asistencia;
+use App\Services\DirectorioMamore;
+use App\Services\MamoreClient;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 /**
  * Validación de una marcación manual (tipo M) creada desde la pantalla de
- * Marcaciones. El CI debe pertenecer a un funcionario local.
+ * Marcaciones. El campo `ci` lleva el número de reloj (`pin_reloj`) que Mamoré
+ * le dio al funcionario, no su carnet.
  *
  * La observación es obligatoria: una marcación manual es la única que no viene
  * del reloj, así que tiene que quedar escrito por qué se cargó a mano —papeleta,
@@ -28,11 +32,36 @@ class StoreMarcacionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'ci' => ['required', 'string', Rule::exists('personas', 'ci')],
+            'ci' => ['bail', 'required', 'string', 'regex:/^\d+$/', $this->esPinRelojDeMamore(...)],
             'fecha' => ['required', 'date'],
             'hora' => ['required', 'date_format:H:i,H:i:s'],
             'observacion' => ['required', 'string', 'min:15', 'max:500'],
         ];
+    }
+
+    /**
+     * El número tiene que ser el `pin_reloj` de una persona de Mamoré.
+     *
+     * No se acepta la base local: `personas` es la del SIA y ahí está el
+     * carnet, que con complemento no es el número del reloj (7609210 en vez de
+     * 760921002). Si Mamoré no responde, no se guarda: no hay con qué
+     * verificarlo.
+     */
+    private function esPinRelojDeMamore(string $atributo, mixed $valor, Closure $fallar): void
+    {
+        $pin = trim((string) $valor);
+
+        try {
+            $persona = app(MamoreClient::class)->personByCi($pin);
+        } catch (MamoreException $e) {
+            $fallar('No se pudo verificar el número de reloj en Mamoré: '.$e->getMessage());
+
+            return;
+        }
+
+        if ($persona === null || DirectorioMamore::pinReloj($persona) !== $pin) {
+            $fallar('No existe en Mamoré un funcionario con ese número de reloj.');
+        }
     }
 
     /**
@@ -41,7 +70,7 @@ class StoreMarcacionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'ci.exists' => 'No existe un funcionario con ese CI.',
+            'ci.regex' => 'El número de reloj lleva solo dígitos.',
             'observacion.required' => 'Indique el motivo de la marcación manual.',
             'observacion.min' => 'El motivo debe tener al menos :min caracteres.',
         ];

@@ -7,9 +7,14 @@ use App\Models\Persona;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Resuelve la ficha de un funcionario a partir de su CI: primero en la API
- * externa de Mamoré y, si esa persona no está ahí (o la API no está
- * configurada / falla), en la base local MySQL (`personas`).
+ * Resuelve la ficha de un funcionario a partir de su número de reloj
+ * (`pinReloj`, que en las pantallas viaja como «ci»): primero en la API externa
+ * de Mamoré, que busca por `pin_reloj`, y, si esa persona no está ahí (o la API
+ * no está configurada / falla), en la base local MySQL (`personas`), donde el
+ * número del reloj es el `ci`.
+ *
+ * En la ficha, `ci` es ese número y `carnet` / `ciCompleto` el carnet para
+ * mostrar: con complemento no coinciden (760921002 y 7609210-1B).
  *
  * Lo usan los listados que muestran una columna «Funcionario» a partir de un CI
  * suelto (marcaciones, licencias) y los reportes. Solo consulta los CI distintos
@@ -151,7 +156,10 @@ class ResolutorNombres
      */
     private function claveCache(string $ci): string
     {
-        return 'mamore.ficha.v7.'.$ci;
+        // v8: Mamoré pasó a buscar por número de reloj (`pin_reloj`) y no por
+        // carnet; una ficha de la v7 guardada con «7609210» puede ser la de
+        // otra persona con el mismo carnet.
+        return 'mamore.ficha.v8.'.$ci;
     }
 
     /**
@@ -166,6 +174,7 @@ class ResolutorNombres
 
         return [
             'ci' => $fila['ci'],
+            'carnet' => $fila['carnet'],
             'nombre' => $fila['nombre'],
             'nombreFormal' => $fila['nombreFormal'] ?: $fila['nombre'],
             'cargo' => $fila['cargo'] ?: null,
@@ -199,6 +208,7 @@ class ResolutorNombres
     {
         return [
             'ci' => trim((string) $persona->ci),
+            'carnet' => trim((string) $persona->ci),
             'nombre' => $persona->nombre_completo ?: '—',
             'nombreFormal' => collect([$persona->paterno, $persona->materno, $persona->nombres])
                 ->map(fn ($parte): string => trim((string) $parte))

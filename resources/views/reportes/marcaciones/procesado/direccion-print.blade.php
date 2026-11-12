@@ -117,7 +117,7 @@
                 <tr>
                     <td style="text-align: center">{{ $loop->iteration }}</td>
                     <td>{{ $persona['nombreFormal'] ?: $persona['nombre'] }}</td>
-                    <td style="text-align: center">{{ $persona['ci'] }}</td>
+                    <td style="text-align: center">{{ \App\Services\DirectorioMamore::carnetParaMostrar($persona) }}</td>
                     <td style="font-size: 10px">
                         {{-- Los tramos y no «el cargo de hoy»: quien renovó o se pasó de
                              dirección tiene más de uno dentro del mismo rango. --}}

@@ -259,7 +259,7 @@
               coincideConFiltro(persona) {
                   if (this.filtroGenero !== '' && persona.genero !== this.filtroGenero) { return false; }
                   const texto = this.filtroLista.trim().toLowerCase();
-                  return texto === '' || persona.ci.toLowerCase().includes(texto) || persona.nombre.toLowerCase().includes(texto);
+                  return texto === '' || persona.ci.toLowerCase().includes(texto) || (persona.carnet || '').toLowerCase().includes(texto) || persona.nombre.toLowerCase().includes(texto);
               },
               async cargarDirecciones() {
                   this.cargandoDirecciones = true;
@@ -626,7 +626,7 @@
                     <dl class="datos grid-2" style="margin: 0;">
                         <div>
                             <dt>Funcionario</dt>
-                            <dd>{{ $nombre }} · CI {{ $persona['ci'] }}</dd>
+                            <dd>{{ $nombre }} · CI {{ \App\Services\DirectorioMamore::carnetParaMostrar($persona) }}</dd>
                         </div>
                         <div>
                             <dt>Cargo</dt>
@@ -886,7 +886,7 @@
                                                        x-model="seleccionados" :disabled="! ['direccion', 'todos'].includes(modo) || persona.sinTurno"
                                                        :aria-label="`Licenciar a ${persona.nombre}`">
                                             </td>
-                                            <td x-text="persona.ci"></td>
+                                            <td x-text="persona.carnet || persona.ci"></td>
                                             <td>
                                                 <span x-text="persona.nombre"></span>
                                                 {{-- Con contrato pero sin turno esos días: al guardar

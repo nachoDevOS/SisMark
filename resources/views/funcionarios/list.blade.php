@@ -67,7 +67,10 @@
                                     @endif
                                 </div>
                                 <div class="persona-meta">
-                                    {{ $persona['ci'] }}
+                                    {{ \App\Services\DirectorioMamore::carnetParaMostrar($persona) }}
+                                    @if (!empty($persona['expedido']))
+                                        {{ $persona['expedido'] }}
+                                    @endif
                                     @if (!empty($persona['profesion']))
                                         <br>{{ $persona['profesion'] }}
                                     @endif

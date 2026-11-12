@@ -776,6 +776,7 @@ class LicenciaController extends Controller
         return response()->json([
             'funcionarios' => $personas->map(fn (array $persona): array => [
                 'ci' => $persona['ci'],
+                'carnet' => DirectorioMamore::carnetParaMostrar($persona),
                 'nombre' => $persona['nombreFormal'] ?: $persona['nombre'],
                 'cargo' => $persona['cargo'] ?: '—',
                 'genero' => $persona['genero'],

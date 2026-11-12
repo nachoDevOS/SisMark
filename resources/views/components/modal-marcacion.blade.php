@@ -38,13 +38,14 @@
                         <input type="hidden" name="ci" value="{{ $ciFijo }}">
                         <dl class="datos" style="margin-top: 0;">
                             <dt>Funcionario</dt>
-                            <dd>CI {{ $ciFijo }}</dd>
+                            <dd>Reloj {{ $ciFijo }}</dd>
                         </dl>
                         @error('ci') <div class="error">{{ $message }}</div> @enderror
                     @else
                         <div class="campo">
-                            <label for="ci-{{ $sufijo }}">CI del funcionario <span class="req">*</span></label>
-                            <input type="text" id="ci-{{ $sufijo }}" name="ci" value="{{ old('ci') }}" required>
+                            <label for="ci-{{ $sufijo }}">Número de reloj (PIN) <span class="req">*</span></label>
+                            <input type="text" id="ci-{{ $sufijo }}" name="ci" value="{{ old('ci') }}" required inputmode="numeric">
+                            <div class="ayuda">El que le da Mamoré. Con complemento no es el carnet: 7609210-1B marca con 760921002.</div>
                             @error('ci') <div class="error">{{ $message }}</div> @enderror
                         </div>
                     @endif

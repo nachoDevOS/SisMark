@@ -57,7 +57,7 @@
                                               :nombre="$persona['nombre'] ?? ''" />
                             <div>
                                 <div class="persona-nombre">{{ $persona['nombreFormal'] ?: $persona['nombre'] }}</div>
-                                <div class="persona-meta">{{ $persona['ci'] }}</div>
+                                <div class="persona-meta">{{ \App\Services\DirectorioMamore::carnetParaMostrar($persona) }}</div>
                             </div>
                         </div>
                     </td>

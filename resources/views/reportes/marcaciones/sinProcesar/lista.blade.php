@@ -8,7 +8,7 @@
 <div class="card card--padded">
     <div class="cabecera" style="margin-bottom: 1rem;">
         <div>
-            <strong>{{ $nombreEmpleado ?: 'Funcionario' }}</strong> · CI {{ $persona['ci'] }} ·
+            <strong>{{ $nombreEmpleado ?: 'Funcionario' }}</strong> · CI {{ \App\Services\DirectorioMamore::carnetParaMostrar($persona) }} ·
             PIN reloj {{ $persona['pinSia'] ?: '—' }}<br>
             @if (!empty($persona['cargo']))
                 <span style="color: var(--muted);">

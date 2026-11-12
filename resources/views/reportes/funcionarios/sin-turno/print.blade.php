@@ -88,7 +88,7 @@
                 <tr>
                     <td style="text-align: center">{{ $loop->iteration }}</td>
                     <td>{{ $persona['nombreFormal'] ?: $persona['nombre'] }}</td>
-                    <td style="text-align: center">{{ $persona['ci'] }}</td>
+                    <td style="text-align: center">{{ \App\Services\DirectorioMamore::carnetParaMostrar($persona) }}</td>
                     <td style="text-align: center">{{ $persona['tipoContrato'] ?: '—' }}</td>
                     <td>{{ $persona['cargo'] ?: '—' }}</td>
                     <td>
