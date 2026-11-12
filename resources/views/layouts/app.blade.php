@@ -819,6 +819,17 @@
         .respaldo:hover { text-decoration: underline; }
         .campo .ayuda { margin-top: .25rem; }
         .campo .error { color: var(--danger); font-size: .78rem; margin-top: .25rem; }
+        /* A quién corresponde el número de reloj escrito en la marcación manual. */
+        .pin-resultado { display: flex; align-items: center; gap: .65rem; margin-top: .5rem;
+            padding: .55rem .7rem; border-radius: .55rem; border: 1px solid var(--border);
+            font-size: .8125rem; line-height: 1.3; }
+        .pin-resultado > svg { width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
+        .pin-resultado--ok { background: #f0fdf4; border-color: #bbf7d0; }
+        .pin-resultado--error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+        .pin-resultado--buscando { background: var(--bg); color: var(--muted); }
+        .pin-resultado__texto { flex: 1; min-width: 0; }
+        .pin-resultado > svg.pin-resultado__marca { width: 1.4rem; height: 1.4rem; color: var(--verde); }
+        .pin-resultado__girando { animation: girar .9s linear infinite; }
         .check { display: flex; align-items: center; gap: .5rem; }
         .check input { width: 1.1rem; height: 1.1rem; }
         .form-acciones { display: flex; gap: .6rem; margin-top: 1.25rem; }

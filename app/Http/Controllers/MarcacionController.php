@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\MamoreException;
 use App\Http\Requests\StoreMarcacionRequest;
 use App\Models\Asistencia;
 use App\Models\EquipoAuditoria;
+use App\Services\DirectorioMamore;
 use App\Services\ResolutorNombres;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -89,6 +92,44 @@ class MarcacionController extends Controller
         $fichas = $resolutor->fichasPorCi($marcaciones->pluck('pinReloj'));
 
         return view('marcaciones.list', compact('marcaciones', 'fichas'));
+    }
+
+    /**
+     * A quién corresponde un número de reloj, para mostrarlo en el modal de la
+     * marcación manual antes de guardar: un dígito mal escrito puede caer en
+     * otra persona que también existe.
+     *
+     * Solo pregunta si la persona existe en Mamoré. No mira contratos: una
+     * marcación manual se puede cargar a quien todavía no tiene contrato o ya
+     * lo concluyó.
+     */
+    public function funcionario(Request $request, DirectorioMamore $directorio): JsonResponse
+    {
+        $this->authorize('create', Asistencia::class);
+
+        $pin = trim((string) $request->query('pin', ''));
+
+        if (preg_match('/^\d+$/', $pin) !== 1) {
+            return response()->json(['error' => 'El número de reloj lleva solo dígitos.'], 422);
+        }
+
+        try {
+            $persona = $directorio->porCi($pin);
+        } catch (MamoreException $e) {
+            return response()->json(['error' => 'No se pudo verificar el número de reloj en Mamoré: '.$e->getMessage()], 502);
+        }
+
+        if ($persona === null || $persona['ci'] !== $pin) {
+            return response()->json(['error' => 'No existe en Mamoré un funcionario con ese número de reloj.'], 404);
+        }
+
+        return response()->json([
+            'nombre' => $persona['nombre'],
+            'pin' => $persona['ci'],
+            'carnet' => trim(DirectorioMamore::carnetParaMostrar($persona).' '.($persona['expedido'] ?? '')),
+            'cargo' => filled($persona['cargo'] ?? null) ? $persona['cargo'] : null,
+            'foto' => $persona['imageThumb'] ?? $persona['image'] ?? null,
+        ]);
     }
 
     /**

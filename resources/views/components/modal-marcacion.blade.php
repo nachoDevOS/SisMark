@@ -20,7 +20,45 @@
      componente porque se usa en dos lados: la pantalla de Marcaciones y la
      solapa de marcaciones de la ficha del funcionario. --}}
 @can('create', \App\Models\Asistencia::class)
-    <div x-data="{ abierto: {{ $abierto }} }" {{ $attributes }}>
+    <div x-data="{
+             abierto: {{ $abierto }},
+             {{-- A quién corresponde el número escrito: se muestra antes de
+                  guardar para que un dígito mal no cargue la marcación a otro. --}}
+             funcionario: null,
+             sinFoto: false,
+             buscando: false,
+             aviso: '',
+             pedido: '',
+             async verificar(pin) {
+                 pin = pin.trim();
+                 this.funcionario = null;
+                 this.sinFoto = false;
+                 this.buscando = false;
+                 this.aviso = '';
+                 this.pedido = pin;
+                 if (! /^\d+$/.test(pin)) { return; }
+                 this.buscando = true;
+                 try {
+                     const resp = await fetch(@js(route('marcaciones.funcionario')) + '?pin=' + encodeURIComponent(pin), {
+                         headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                     });
+                     const datos = await resp.json();
+                     {{-- Si mientras tanto se siguió escribiendo, esta respuesta ya no vale. --}}
+                     if (this.pedido !== pin) { return; }
+                     this.buscando = false;
+                     if (resp.ok) {
+                         this.funcionario = datos;
+                     } else {
+                         this.aviso = datos.error ?? 'No se pudo verificar el número de reloj.';
+                     }
+                 } catch (e) {
+                     if (this.pedido === pin) {
+                         this.buscando = false;
+                         this.aviso = 'No se pudo verificar el número de reloj.';
+                     }
+                 }
+             },
+         }" {{ $attributes }}>
         <button type="button" class="btn" x-on:click="abierto = true">
             <x-heroicon-o-plus />{{ $etiqueta }}
         </button>
@@ -44,7 +82,34 @@
                     @else
                         <div class="campo">
                             <label for="ci-{{ $sufijo }}">Número de reloj (PIN) <span class="req">*</span></label>
-                            <input type="text" id="ci-{{ $sufijo }}" name="ci" value="{{ old('ci') }}" required inputmode="numeric">
+                            <input type="text" id="ci-{{ $sufijo }}" name="ci" value="{{ old('ci') }}" required inputmode="numeric"
+                                   x-init="if ($el.value !== '') { verificar($el.value); }"
+                                   x-on:input.debounce.500ms="verificar($event.target.value)">
+                            <div class="pin-resultado pin-resultado--buscando" x-show="buscando" x-cloak>
+                                <x-heroicon-o-arrow-path class="pin-resultado__girando" />
+                                <span>Buscando en Mamoré…</span>
+                            </div>
+                            <div class="pin-resultado pin-resultado--ok" x-show="funcionario !== null" x-cloak>
+                                <span class="persona-foto">
+                                    <template x-if="funcionario?.foto && ! sinFoto">
+                                        <img x-bind:src="funcionario.foto" alt="" x-on:error="sinFoto = true">
+                                    </template>
+                                    <x-heroicon-o-user x-show="! funcionario?.foto || sinFoto" />
+                                </span>
+                                <div class="pin-resultado__texto">
+                                    <div class="persona-nombre" x-text="funcionario?.nombre"></div>
+                                    <div class="persona-meta">
+                                        CI <span x-text="funcionario?.carnet"></span>
+                                        · Reloj <strong x-text="funcionario?.pin"></strong>
+                                    </div>
+                                    <div class="persona-meta" x-show="funcionario?.cargo" x-text="funcionario?.cargo"></div>
+                                </div>
+                                <x-heroicon-s-check-circle class="pin-resultado__marca" />
+                            </div>
+                            <div class="pin-resultado pin-resultado--error" x-show="aviso !== ''" x-cloak>
+                                <x-heroicon-o-exclamation-triangle />
+                                <span x-text="aviso"></span>
+                            </div>
                             <div class="ayuda">El que le da Mamoré. Con complemento no es el carnet: 7609210-1B marca con 760921002.</div>
                             @error('ci') <div class="error">{{ $message }}</div> @enderror
                         </div>

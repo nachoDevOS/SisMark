@@ -25,7 +25,7 @@ function mamoreConDosPersonas(): void
             'ci' => '7633685', 'full_name' => 'IGNACIO MOLINA GUZMAN', 'pin_reloj' => '7633685', 'pin_reloj_origen' => 'ci',
         ]]),
         'mamore.test/api/people/ci/760921002*' => Http::response(['data' => [
-            'ci' => '7609210', 'extension' => '1B', 'full_name' => 'JORGE ABREGO',
+            'ci' => '7609210', 'extension' => '1B', 'full_ci' => '7609210-1B', 'issued' => 'BN', 'full_name' => 'JORGE ABREGO',
             'pin_reloj' => '760921002', 'pin_reloj_origen' => 'generado',
         ]]),
         '*' => Http::response(['message' => 'No encontrado'], 404),
@@ -112,6 +112,59 @@ test('el número de reloj lleva solo dígitos', function (): void {
         ->assertSessionHasErrors(['ci' => 'El número de reloj lleva solo dígitos.']);
 
     expect(Asistencia::query()->count())->toBe(0);
+});
+
+test('el modal averigua a quién corresponde un número de reloj sin mirar contratos', function (): void {
+    mamoreConDosPersonas();
+
+    $this->actingAs(superAdmin())
+        ->getJson(route('marcaciones.funcionario', ['pin' => '760921002']))
+        ->assertSuccessful()
+        ->assertExactJson(['nombre' => 'JORGE ABREGO', 'pin' => '760921002', 'carnet' => '7609210-1B BN', 'cargo' => null, 'foto' => null]);
+
+    Http::assertNotSent(fn ($pedido): bool => str_contains($pedido->url(), '/contracts'));
+});
+
+test('el modal avisa cuando el número de reloj no existe en Mamoré', function (): void {
+    mamoreConDosPersonas();
+
+    $this->actingAs(superAdmin())
+        ->getJson(route('marcaciones.funcionario', ['pin' => '7609210']))
+        ->assertNotFound()
+        ->assertJsonPath('error', 'No existe en Mamoré un funcionario con ese número de reloj.');
+});
+
+test('el modal no consulta a Mamoré por un número con letras', function (): void {
+    Http::fake();
+
+    $this->actingAs(superAdmin())
+        ->getJson(route('marcaciones.funcionario', ['pin' => '7609210-1B']))
+        ->assertUnprocessable();
+
+    Http::assertNothingSent();
+});
+
+test('el modal avisa cuando Mamoré no responde', function (): void {
+    Http::fake(['*' => Http::response([], 500)]);
+
+    $this->actingAs(superAdmin())
+        ->getJson(route('marcaciones.funcionario', ['pin' => '7633685']))
+        ->assertStatus(502);
+});
+
+test('averiguar a quién corresponde un número de reloj pide el permiso de cargar marcaciones', function (): void {
+    mamoreConDosPersonas();
+
+    $this->actingAs(User::factory()->create())
+        ->getJson(route('marcaciones.funcionario', ['pin' => '7633685']))
+        ->assertForbidden();
+});
+
+test('la pantalla de marcaciones trae la consulta de a quién corresponde el número', function (): void {
+    $this->actingAs(superAdmin())
+        ->get(route('marcaciones.index'))
+        ->assertSuccessful()
+        ->assertSee('marcaciones\/ajax\/funcionario', false);
 });
 
 test('si Mamoré no responde no guarda la marcación', function (): void {

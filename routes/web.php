@@ -209,6 +209,7 @@ Route::middleware(['auth', ExpulsarUsuarioInhabilitado::class, ExigirCambioPassw
     // `equipos.marcaciones.importar`, con equipo, motivo y bitácora.
     Route::get('marcaciones', [MarcacionController::class, 'index'])->name('marcaciones.index');
     Route::get('marcaciones/ajax/list', [MarcacionController::class, 'list'])->name('marcaciones.list');
+    Route::get('marcaciones/ajax/funcionario', [MarcacionController::class, 'funcionario'])->name('marcaciones.funcionario');
     Route::post('marcaciones', [MarcacionController::class, 'store'])->name('marcaciones.store');
 
     // Reportes: selección de funcionario + generación (pantalla, imprimible o
