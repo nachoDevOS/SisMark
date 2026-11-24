@@ -82,6 +82,44 @@ test('el lunes del turno no se mezcla con el horario viejo', function (): void {
         ->and($dia['bloques'][0]['horario']->hEntrada->format('H:i'))->toBe('08:00');
 });
 
+/**
+ * Marcas con segundos, para los rebotes del reloj.
+ *
+ * @param  list<string>  $horas  en formato H:i:s
+ */
+function marcarConSegundos(string $fecha, array $horas): void
+{
+    foreach ($horas as $hora) {
+        Asistencia::factory()->create(['pinReloj' => '111', 'fecha' => $fecha, 'hora' => $hora]);
+    }
+}
+
+test('marcar antes de la salida mínima y volver a marcar después toma la segunda como salida', function (): void {
+    // Miércoles 21, salida mínima 16:00. Antes, el rebote se quedaba con
+    // 15:59:28 y se perdía 16:00:23: el día salía como abandono.
+    marcarConSegundos('2026-10-21', ['07:36:48', '07:36:50', '15:59:28', '15:59:31', '16:00:23', '16:00:26']);
+
+    $dia = app(P::class)
+        ->procesarConTramos('111', Carbon::parse('2026-10-21'), Carbon::parse('2026-10-21'), null)
+        ->first();
+
+    expect($dia['estado'])->toBe(P::CUMPLE)
+        ->and(P::hora($dia['bloques'][0]['entrada']))->toBe('07:36:48')
+        ->and(P::hora($dia['bloques'][0]['salida']))->toBe('16:00:26');
+});
+
+test('marcar antes de la entrada mínima y volver a marcar después toma la segunda como entrada', function (): void {
+    // Jueves 22, entrada mínima 07:00.
+    marcarConSegundos('2026-10-22', ['06:59:20', '07:01:03', '16:05:00']);
+
+    $dia = app(P::class)
+        ->procesarConTramos('111', Carbon::parse('2026-10-22'), Carbon::parse('2026-10-22'), null)
+        ->first();
+
+    expect($dia['estado'])->toBe(P::CUMPLE)
+        ->and(P::hora($dia['bloques'][0]['entrada']))->toBe('07:01:03');
+});
+
 test('la vista previa del reporte procesado cierra con los totales del rango, como el imprimible', function (): void {
     Persona::factory()->create(['ci' => '111']);
     marcar('2026-10-20', ['08:25', '16:05']);

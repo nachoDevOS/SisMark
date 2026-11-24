@@ -1061,21 +1061,43 @@ class ProcesadorAsistencia
     }
 
     /**
-     * Colapsa las marcas separadas por menos de {@see self::DEDUPE_SEGUNDOS}.
+     * Colapsa los rebotes del reloj: las marcas a menos de
+     * {@see self::DEDUPE_SEGUNDOS} de la primera de su grupo forman un solo
+     * grupo, y de cada grupo quedan **la primera y la última**.
+     *
+     * Quedarse solo con la primera perdía la salida de quien marca un poco
+     * antes de hora y vuelve a marcar para asegurarse: con salida mínima a las
+     * 16:00, 15:59:28 y 16:00:23 quedaban en 15:59:28, fuera de la ventana, y el
+     * día salía como abandono. Con las dos puntas, la entrada sigue tomando la
+     * primera marca de la ventana y la salida la última.
      *
      * @param  list<int>  $marcas
      * @return list<int>
      */
     private function deduplicar(array $marcas): array
     {
-        $limpias = [];
+        $grupos = [];
 
         foreach ($marcas as $marca) {
-            if ($limpias !== [] && $marca - end($limpias) < self::DEDUPE_SEGUNDOS) {
+            $ultimo = array_key_last($grupos);
+
+            if ($ultimo !== null && $marca - $grupos[$ultimo][0] < self::DEDUPE_SEGUNDOS) {
+                $grupos[$ultimo][1] = $marca;
+
                 continue;
             }
 
-            $limpias[] = $marca;
+            $grupos[] = [$marca, $marca];
+        }
+
+        $limpias = [];
+
+        foreach ($grupos as [$primera, $ultima]) {
+            $limpias[] = $primera;
+
+            if ($ultima !== $primera) {
+                $limpias[] = $ultima;
+            }
         }
 
         return $limpias;
