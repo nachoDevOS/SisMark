@@ -23,7 +23,7 @@ use Illuminate\Support\Carbon;
  * anteriores no sabría que la persona estaba contratada. Los borradores
  * (`elaborado`, `enviado`) quedan afuera: no habilitan nada.
  *
- * @phpstan-type Tramo array{desde: Carbon, hasta: ?Carbon, direccion: ?string, cargo: ?string}
+ * @phpstan-type Tramo array{desde: Carbon, hasta: ?Carbon, direccion: ?string, unidad: ?string, cargo: ?string, cargoCompleto: ?string}
  */
 class ContratosFuncionario
 {
@@ -198,6 +198,10 @@ class ContratosFuncionario
         $direccion = is_array($contrato['direccion_administrativa'] ?? null)
             ? $contrato['direccion_administrativa']
             : null;
+        $unidad = is_array($contrato['unidad_administrativa'] ?? null)
+            ? $contrato['unidad_administrativa']
+            : null;
+        $cargo = trim((string) ($contrato['job']['name'] ?? '')) ?: null;
 
         return [
             'desde' => $inicio,
@@ -206,7 +210,14 @@ class ContratosFuncionario
             'direccion' => $direccion === null ? null : (trim((string) (
                 $direccion['sigla'] ?? $direccion['nombre'] ?? ''
             )) ?: null),
-            'cargo' => trim((string) ($contrato['job']['name'] ?? '')) ?: null,
+            'unidad' => $unidad === null ? null : (trim((string) (
+                $unidad['nombre'] ?? $unidad['sigla'] ?? ''
+            )) ?: null),
+            'cargo' => $cargo,
+            // Con la denominación del puesto («DESARROLLADOR DE SISTEMAS -
+            // (Analista II)»), como lo imprime la boleta de salida. Si Mamoré no
+            // lo manda, el ítem solo.
+            'cargoCompleto' => trim((string) ($contrato['cargo_completo'] ?? '')) ?: $cargo,
         ];
     }
 

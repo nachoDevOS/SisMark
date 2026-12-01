@@ -1095,14 +1095,16 @@ class LicenciaController extends Controller
      * Humanos y otra para el funcionario.
      *
      * Las horas salen del registro (`H:i`, 24 h) y el rango, de las filas
-     * hermanas: el alta expande la solicitud a una fila por día. Nombre, cargo y
-     * dependencia salen de la ficha de Mamoré, que tiene el contrato **vigente**
-     * y no el del día de la licencia.
+     * hermanas: el alta expande la solicitud a una fila por día. El nombre sale
+     * de la ficha de Mamoré; cargo y dependencia, del contrato que cubría **el
+     * primer día de la licencia**, como en la boleta de Mamoré: la ficha solo
+     * tiene el vigente, y quien terminó ayer saldría sin cargo. Si ningún
+     * contrato cubre ese día, o Mamoré no responde, van los de la ficha.
      *
      * La condición de estado va acá y no en la política: el `Gate::before` del
      * administrador la saltearía (ver {@see LicenciaPolicy::approve()}).
      */
-    public function boleta(Licencia $licencia, ResolutorNombres $resolutor): View
+    public function boleta(Licencia $licencia, ResolutorNombres $resolutor, ContratosFuncionario $contratos): View
     {
         $this->authorize('view', $licencia);
         abort_if($licencia->estado === Licencia::RECHAZADO, 403, 'Una licencia rechazada no tiene boleta de salida.');
@@ -1114,6 +1116,9 @@ class LicenciaController extends Controller
 
         $ci = trim((string) $licencia->pinReloj);
         $ficha = $resolutor->fichaPorCi($ci);
+        $contrato = $this->contratoDelDia($contratos, $ci, $desde);
+        $direccion = $contrato === null ? ($ficha['direccion'] ?? null) : $contrato['direccion'];
+        $unidad = $contrato === null ? ($ficha['unidad'] ?? null) : $contrato['unidad'];
         $salida = $primera->tCompleto ? null : $primera->lEntra?->format('H:i');
         $llegada = $primera->tCompleto ? null : $primera->lSale?->format('H:i');
 
@@ -1121,13 +1126,33 @@ class LicenciaController extends Controller
             'licencia' => $licencia,
             'funcionario' => $ficha['nombre'] ?? $ci,
             'ci' => $ficha['carnet'] ?? $ci,
-            'cargo' => $ficha['cargo'] ?? null,
-            'dependencia' => implode(' — ', array_filter([$ficha['direccion'] ?? null, $ficha['unidad'] ?? null])) ?: null,
+            'cargo' => $contrato['cargoCompleto'] ?? $ficha['cargo'] ?? null,
+            'dependencia' => implode(' — ', array_filter([$direccion, $unidad])) ?: null,
             'fecha' => $desde,
             'hasta' => $hasta !== null && ! $hasta->isSameDay($desde) ? $hasta : null,
             'salida' => $salida,
             'tiempo' => $primera->tCompleto ? 'Jornada completa' : $this->tiempoAutorizado($salida, $llegada),
         ]);
+    }
+
+    /**
+     * El contrato que cubría ese día —firmado o ya concluido—. Si hubiera dos,
+     * el que empezó último. `null` si ninguno lo cubre, si Mamoré no está
+     * configurado o si no responde: la boleta se imprime igual, con la ficha.
+     *
+     * @return array{desde: Carbon, hasta: ?Carbon, direccion: ?string, unidad: ?string, cargo: ?string, cargoCompleto: ?string}|null
+     */
+    private function contratoDelDia(ContratosFuncionario $contratos, string $ci, Carbon $fecha): ?array
+    {
+        try {
+            $tramos = $contratos->tramos($ci, $fecha, $fecha);
+        } catch (MamoreException) {
+            return null;
+        }
+
+        return collect($tramos ?? [])
+            ->filter(fn (array $tramo): bool => $contratos->cubierto([$tramo], $fecha))
+            ->last();
     }
 
     /**
