@@ -75,3 +75,33 @@ test('la que pidió el funcionario desde Mamoré se sigue dando de baja', functi
 
     expect(Licencia::query()->whereKey($licencia->id)->exists())->toBeFalse();
 });
+
+test('una licencia de Mamoré ya aprobada no se anula desde Mamoré: se rechaza desde «Ver solicitud» en SisMark', function (): void {
+    $aprobada = Licencia::factory()->create([
+        'pinReloj' => '111', 'fecha' => '2026-10-22', 'estado' => Licencia::APROBADO,
+        'origen' => Licencia::ORIGEN_MAMORE, 'tipo' => Licencia::TIPO_PERSONAL,
+    ]);
+
+    $this->deleteJson("/api/v1/funcionarios/111/licencias/{$aprobada->id}")
+        ->assertUnprocessable()
+        ->assertJsonPath('message', 'Esta licencia ya fue resuelta por Recursos Humanos, así que no se puede dar de baja desde acá.');
+
+    expect($aprobada->fresh()->estado)->toBe(Licencia::APROBADO);
+
+    $this->actingAs(superAdmin())
+        ->get(route('licencias.show', $aprobada))
+        ->assertOk()
+        ->assertSee('Rechazar licencia aprobada')
+        ->assertSee(route('licencias.rechazar', $aprobada));
+
+    $this->patch(route('licencias.rechazar', $aprobada), ['observacion' => 'Se canceló la comisión.'])
+        ->assertRedirect()
+        ->assertSessionHas('estado');
+
+    expect($aprobada->fresh())
+        ->estado->toBe(Licencia::RECHAZADO)
+        ->observacion->toBe('Se canceló la comisión.');
+
+    // Ya rechazada, no queda nada que rechazar.
+    $this->get(route('licencias.show', $aprobada))->assertDontSee('Rechazar licencia aprobada');
+});

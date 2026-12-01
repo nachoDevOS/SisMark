@@ -263,7 +263,7 @@
             <p class="ayuda" style="margin: -.5rem 0 .9rem;">
                 La decisión alcanza a los <strong>{{ $pendientes->count() }} día(s) pendientes</strong> de
                 esta solicitud. Aprobar hace que la ausencia quede justificada en el cálculo de
-                asistencia; no se revierte desde acá.
+                asistencia; si después hace falta, la aprobada se rechaza desde esta misma pantalla.
             </p>
 
             <div class="form-acciones" x-show="accion === null" style="margin-top: 0;">
@@ -308,6 +308,51 @@
                         <span x-show="accion === 'rechazar'">Confirmar rechazo</span>
                     </button>
                     <button type="button" class="btn btn--gris" x-on:click="accion = null">
+                        <x-heroicon-o-x-mark />Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+        @endcan
+    @endif
+
+    {{-- Rechazar una aprobada: pasa a «Rechazado» con su motivo y esos días
+         dejan de justificar la ausencia. Vale también para lo pedido desde
+         Mamoré, que allá ya no se puede dar de baja. Misma condición que
+         `RevisarLicenciaRequest`, en un `@if` aparte del `@can` por el
+         `Gate::before` del Administrador. --}}
+    @if ($licencia->esAprobada)
+        @can('approve', $licencia)
+        <div class="tarjeta" x-data="{ rechazando: @js($errors->any()) }">
+            <h2>Rechazar licencia aprobada</h2>
+            <p class="ayuda" style="margin: -.5rem 0 .9rem;">
+                La solicitud pasa a <strong>Rechazado</strong> y sus días dejan de justificar la ausencia
+                en el cálculo de asistencia. No se puede deshacer.
+            </p>
+
+            <div class="form-acciones" x-show="! rechazando" style="margin-top: 0;">
+                <button type="button" class="btn btn--peligro" x-on:click="rechazando = true">
+                    <x-heroicon-o-x-mark />Rechazar
+                </button>
+            </div>
+
+            <form method="POST" action="{{ route('licencias.rechazar', $licencia) }}" x-show="rechazando" x-cloak>
+                @csrf
+                @method('PATCH')
+
+                <div class="campo">
+                    <label for="observacion-rechazo">Motivo del rechazo <span class="req">*</span></label>
+                    <textarea id="observacion-rechazo" name="observacion" rows="3" maxlength="500" required
+                              placeholder="Por ejemplo: se canceló la comisión.">{{ old('observacion') }}</textarea>
+                    <p class="ayuda">Obligatorio. El funcionario lo ve en su perfil.</p>
+                    @error('observacion') <div class="error">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="form-acciones" style="margin-top: .5rem;">
+                    <button type="submit" class="btn btn--peligro">
+                        <x-heroicon-o-check />Confirmar rechazo
+                    </button>
+                    <button type="button" class="btn btn--gris" x-on:click="rechazando = false">
                         <x-heroicon-o-x-mark />Cancelar
                     </button>
                 </div>
