@@ -41,6 +41,12 @@
                                       : 'Se eliminan los '.$dias->count().' días de esta solicitud.'" />
                 @endif
             @endcan
+            {{-- Lo rechazado no tiene boleta: no autoriza ninguna salida. --}}
+            @if ($licencia->estado !== \App\Models\Licencia::RECHAZADO)
+                <a href="{{ route('licencias.boleta', $licencia) }}" target="_blank" rel="noopener" class="btn btn--gris">
+                    <x-heroicon-o-printer />Imprimir boleta
+                </a>
+            @endif
             <a href="{{ route('licencias.index', ['q' => trim((string) $licencia->pinReloj)]) }}" class="btn btn--gris">
                 <x-heroicon-o-arrow-left />Volver
             </a>

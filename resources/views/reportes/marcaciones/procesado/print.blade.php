@@ -132,7 +132,11 @@
                                 <td style="text-align: center" rowspan="{{ $filas }}">{{ $dia['fecha']->format('j/n/Y') }}</td>
                                 <td style="text-align: center" rowspan="{{ $filas }}">{{ $nombreDia }}</td>
                             @endif
-                            <td>{{ trim((string) $bloque['horario']->nombreHorario) }}</td>
+                            {{-- Solo las horas: el día ya está en su columna, y el
+                                 nombre guardado lo repite («MAR: 08:00 - 16:00»). --}}
+                            <td>{{ $bloque['horario']->hEntrada && $bloque['horario']->hSalida
+                                ? $bloque['horario']->hEntrada->format('H:i').' - '.$bloque['horario']->hSalida->format('H:i')
+                                : trim((string) $bloque['horario']->nombreHorario) }}</td>
                             <td style="text-align: center">{{ ! $bloque['entradaExigida'] ? 'licencia' : ($bloque['entrada'] === null ? '' : P::hora($bloque['entrada'])) }}</td>
                             <td style="text-align: center">{{ ! $bloque['salidaExigida'] ? 'licencia' : ($bloque['salida'] === null ? '' : P::hora($bloque['salida'])) }}</td>
                             <td style="text-align: center">{{ $bloque['atraso'] > 0 ? P::desvio($bloque['atraso']) : '' }}</td>

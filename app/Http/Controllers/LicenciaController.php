@@ -8,6 +8,7 @@ use App\Http\Requests\RevisarLicenciaRequest;
 use App\Http\Requests\StoreLicenciaRequest;
 use App\Models\AsignacionHorario;
 use App\Models\Licencia;
+use App\Policies\LicenciaPolicy;
 use App\Services\ContratosFuncionario;
 use App\Services\DirectorioMamore;
 use App\Services\ProcesadorAsistencia;
@@ -1086,6 +1087,70 @@ class LicenciaController extends Controller
         return $enlace === null
             ? back()->with('error', 'La licencia no tiene respaldo cargado, o el archivo ya no está disponible.')
             : redirect()->away($enlace);
+    }
+
+    /**
+     * Boleta de salida oficial de la solicitud, la misma que imprime Mamoré en
+     * «Mi perfil»: hoja carta con dos copias para cortar, una para Recursos
+     * Humanos y otra para el funcionario.
+     *
+     * Las horas salen del registro (`H:i`, 24 h) y el rango, de las filas
+     * hermanas: el alta expande la solicitud a una fila por día. Nombre, cargo y
+     * dependencia salen de la ficha de Mamoré, que tiene el contrato **vigente**
+     * y no el del día de la licencia.
+     *
+     * La condición de estado va acá y no en la política: el `Gate::before` del
+     * administrador la saltearía (ver {@see LicenciaPolicy::approve()}).
+     */
+    public function boleta(Licencia $licencia, ResolutorNombres $resolutor): View
+    {
+        $this->authorize('view', $licencia);
+        abort_if($licencia->estado === Licencia::RECHAZADO, 403, 'Una licencia rechazada no tiene boleta de salida.');
+
+        $dias = Licencia::query()->deLaSolicitud($licencia)->orderBy('fecha')->orderBy('id')->get();
+        $primera = $dias->first() ?? $licencia;
+        $desde = $primera->fecha;
+        $hasta = $dias->max('fecha');
+
+        $ci = trim((string) $licencia->pinReloj);
+        $ficha = $resolutor->fichaPorCi($ci);
+        $salida = $primera->tCompleto ? null : $primera->lEntra?->format('H:i');
+        $llegada = $primera->tCompleto ? null : $primera->lSale?->format('H:i');
+
+        return view('licencias.boleta', [
+            'licencia' => $licencia,
+            'funcionario' => $ficha['nombre'] ?? $ci,
+            'ci' => $ficha['carnet'] ?? $ci,
+            'cargo' => $ficha['cargo'] ?? null,
+            'dependencia' => implode(' — ', array_filter([$ficha['direccion'] ?? null, $ficha['unidad'] ?? null])) ?: null,
+            'fecha' => $desde,
+            'hasta' => $hasta !== null && ! $hasta->isSameDay($desde) ? $hasta : null,
+            'salida' => $salida,
+            'tiempo' => $primera->tCompleto ? 'Jornada completa' : $this->tiempoAutorizado($salida, $llegada),
+        ]);
+    }
+
+    /**
+     * «30 min», «1 h 30 min», «2 h»: lo que va de la hora de salida a la de
+     * llegada, con las dos horas en 24 h.
+     */
+    private function tiempoAutorizado(?string $salida, ?string $llegada): ?string
+    {
+        if (! $salida || ! $llegada) {
+            return null;
+        }
+
+        $minutos = (int) Carbon::parse($salida)->diffInMinutes(Carbon::parse($llegada), false);
+
+        if ($minutos <= 0) {
+            return null;
+        }
+
+        $horas = intdiv($minutos, 60);
+        $resto = $minutos % 60;
+        $texto = trim(($horas > 0 ? $horas.' h ' : '').($resto > 0 ? $resto.' min' : ''));
+
+        return $texto.' (de '.$salida.' a '.$llegada.')';
     }
 
     /**

@@ -2,6 +2,7 @@
 
 use App\Models\AsignacionHorario;
 use App\Models\Asistencia;
+use App\Models\Horario;
 use App\Models\Licencia;
 use App\Models\Persona;
 use App\Services\AsignadorTurnos;
@@ -134,6 +135,20 @@ test('la vista previa del reporte procesado cierra con los totales del rango, co
     $this->get(route('reportes.marcaciones.procesado.generar', $parametros + ['print' => 1]))
         ->assertOk()
         ->assertSeeInOrder(['Total:', '25 min']);
+});
+
+test('en el imprimible, la columna Horario lleva solo las horas: el día ya está en su columna', function (): void {
+    Persona::factory()->create(['ci' => '111']);
+    marcar('2026-10-20', ['08:00', '16:00']);
+
+    // El nombre guardado repite el día, como los que hay en producción.
+    Horario::query()->where('dia', '3')->update(['nombreHorario' => 'MAR: 08:00 - 16:00']);
+
+    $this->actingAs(superAdmin())
+        ->get(route('reportes.marcaciones.procesado.generar', ['persona' => '111', 'desde' => '2026-10-20', 'hasta' => '2026-10-20', 'print' => 1]))
+        ->assertOk()
+        ->assertSeeInOrder(['20/10/2026', 'Martes', '08:00 - 16:00'])
+        ->assertDontSee('MAR:');
 });
 
 test('con dos licencias el mismo día, cada una va en su renglón dentro de las columnas de licencia', function (): void {

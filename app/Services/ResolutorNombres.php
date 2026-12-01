@@ -159,7 +159,8 @@ class ResolutorNombres
         // v8: Mamoré pasó a buscar por número de reloj (`pin_reloj`) y no por
         // carnet; una ficha de la v7 guardada con «7609210» puede ser la de
         // otra persona con el mismo carnet.
-        return 'mamore.ficha.v8.'.$ci;
+        // v9: se agrega `unidad`, para la boleta de salida.
+        return 'mamore.ficha.v9.'.$ci;
     }
 
     /**
@@ -179,6 +180,9 @@ class ResolutorNombres
             'nombreFormal' => $fila['nombreFormal'] ?: $fila['nombre'],
             'cargo' => $fila['cargo'] ?: null,
             'direccion' => $fila['direccion'] ?: null,
+            // La unidad completa: la boleta de salida la pone junto a la sigla
+            // de la dirección.
+            'unidad' => $fila['unidadNombre'] ?: null,
             'pinSia' => $fila['pinSia'],
             'conContrato' => $fila['conContrato'],
             // Extensión del carnet: solo la tiene Mamoré.

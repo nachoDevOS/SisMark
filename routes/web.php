@@ -174,6 +174,8 @@ Route::middleware(['auth', ExpulsarUsuarioInhabilitado::class, ExigirCambioPassw
     // Respaldo de la licencia (certificado, memorándum). Va contra el bucket
     // con un enlace firmado de vida corta: el archivo nunca es público.
     Route::get('licencias/{licencia}/respaldo', [LicenciaController::class, 'respaldo'])->name('licencias.respaldo');
+    // Boleta de salida oficial para imprimir, la misma que da Mamoré.
+    Route::get('licencias/{licencia}/boleta', [LicenciaController::class, 'boleta'])->name('licencias.boleta');
     // Resolución de las solicitudes que llegan de Mamoré en estado «Pendiente».
     // Aprobar y rechazar son rutas distintas y no un campo del formulario: así
     // un envío manipulado no puede convertir un rechazo en una aprobación.
