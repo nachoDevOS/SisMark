@@ -1,3 +1,4 @@
+
 # Sistema de Control de Asistencia (SisMark)
 
 **Guía del sistema: qué hace, cómo funciona y con qué reglas**

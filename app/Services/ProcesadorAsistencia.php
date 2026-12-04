@@ -28,9 +28,11 @@ use Illuminate\Support\Collection;
  * 3. **Horas computadas**: se acotan al horario. Llegar dentro de la tolerancia
  *    cuenta como llegar a la hora; quedarse de más no suma. La permanencia real
  *    viaja aparte, como dato.
- * 4. **Licencia parcial**: si tapa el borde del horario no se exige marcar ahí. Si
- *    deja un hueco (empieza después de `hEntrada`), la marca es obligatoria y su
- *    ausencia es abandono. Varias licencias parciales del mismo horario se
+ * 4. **Licencia parcial**: si tapa el borde del horario no se exige marcar ahí.
+ *    La entrada también la cubre la licencia que arranca dentro de la tolerancia
+ *    (08:00 a 08:10, en minutos completos), y ese rato se acredita como
+ *    trabajado. Si arranca después de la tolerancia, la marca es obligatoria y
+ *    su ausencia es abandono. Varias licencias parciales del mismo horario se
  *    suman: los tramos pegados se unen (08:00–12:00 + 12:00–16:00 cubre el
  *    horario entero), y el hueco que queda entre dos se trabaja.
  *
@@ -501,7 +503,13 @@ class ProcesadorAsistencia
         $conLicencia = $tramos !== [];
         $licEntra = $conLicencia ? $tramos[0][0] : null;
         $licSale = $conLicencia ? $tramos[array_key_last($tramos)][1] : null;
-        $entradaExigida = ! $conLicencia || $licEntra > $hEntrada;
+        $minutosDeTolerancia = intdiv(max($hTolerancia - $hEntrada, 0), 60);
+
+        // La licencia que arranca dentro de la tolerancia de entrada la cubre:
+        // salir con permiso a las 08:08 es como haber llegado a las 08:08, que
+        // la tolerancia ya da por puntual. Se mide en minutos completos, igual
+        // que el atraso: con tolerancia 08:10 cubre la de 08:10 y no la de 08:11.
+        $entradaExigida = ! $conLicencia || intdiv($licEntra - $hEntrada, 60) > $minutosDeTolerancia;
         $salidaExigida = ! $conLicencia || $licSale < $finHorario;
 
         $entrada = $entradaExigida ? $this->primeraMarca($marcasEntrada, $ventana['eMin'], $ventana['eMax'], $usadas) : null;
@@ -518,7 +526,6 @@ class ProcesadorAsistencia
         // tolerancia se concede en minutos: sancionar por 08:10:01 castigaría un
         // segundo dentro del minuto que el reglamento regala.
         $minutosDeAtraso = $entrada === null ? 0 : intdiv(max($entrada - $hEntrada, 0), 60);
-        $minutosDeTolerancia = intdiv(max($hTolerancia - $hEntrada, 0), 60);
         $enTolerancia = $entrada === null || $minutosDeAtraso <= $minutosDeTolerancia;
 
         $atraso = $enTolerancia ? 0 : $minutosDeAtraso * 60;
@@ -541,7 +548,7 @@ class ProcesadorAsistencia
             $usadas,
         );
         $trabajado = $conLicencia
-            ? $this->trabajadoConLicencia($inicio, $fin, $licEntra, $licSale, $entradaExigida, $salidaExigida) + $enHuecos
+            ? $this->trabajadoConLicencia($inicio, $fin, $hEntrada, $licEntra, $licSale, $entradaExigida, $salidaExigida) + $enHuecos
             : ($inicio === null || $fin === null ? 0 : max(0, $fin - $inicio));
 
         $estado = $this->estadoBloque(
@@ -638,12 +645,18 @@ class ProcesadorAsistencia
      * bordes: el previo (`hEntrada` → inicio de la primera licencia) y el
      * posterior (fin de la última licencia → `hSalida`). Cada uno solo se
      * acredita si hay marca del lado que lo cierra.
+     *
+     * Si la licencia arrancó dentro de la tolerancia, la entrada no se exige y
+     * el previo se acredita entero: esos minutos son los mismos que la
+     * tolerancia le regala a quien llega a las 08:08.
      */
-    private function trabajadoConLicencia(?int $inicio, ?int $fin, int $licEntra, int $licSale, bool $entradaExigida, bool $salidaExigida): int
+    private function trabajadoConLicencia(?int $inicio, ?int $fin, int $hEntrada, int $licEntra, int $licSale, bool $entradaExigida, bool $salidaExigida): int
     {
         $trabajado = 0;
 
-        if ($entradaExigida && $inicio !== null) {
+        if (! $entradaExigida) {
+            $trabajado += $licEntra - $hEntrada;
+        } elseif ($inicio !== null) {
             $trabajado += max(0, $licEntra - $inicio);
         }
 

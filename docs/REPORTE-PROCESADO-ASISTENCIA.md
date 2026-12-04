@@ -202,21 +202,43 @@ Sin entrada válida o sin salida válida → **computable = 0h**.
 
 ```
 tCompleto = 1              →  horario completo: no se exige ninguna marca (todo el día)
-licencia cubre la entrada  ⟺  lEntra ≤ hEntrada
+licencia cubre la entrada  ⟺  la licencia toca el horario y lEntra ≤ hTolerancia   (en minutos completos)
 licencia cubre la salida   ⟺  lSale  ≥ hSalida
 ```
 
 Si la licencia **cubre** la hora de entrada, el funcionario **no necesita marcar**
 al ingresar: el tramo se da por cumplido.
 
-Si la licencia **no arranca exactamente en `hEntrada`** queda un hueco sin
-justificar y la marca pasa a ser obligatoria.
+La licencia que **arranca dentro de la tolerancia** (de `hEntrada` a
+`hTolerancia`, 08:00 a 08:10) también cubre la entrada. Salir con permiso a las
+08:08 es como haber llegado a las 08:08, y la tolerancia ya da eso por puntual.
+El rato de `hEntrada` hasta `lEntra` se acredita como trabajado, igual que a quien
+llega dentro de la tolerancia. El borde se mide como el atraso, en minutos
+completos: con tolerancia 08:10 cubre la de 08:10 y no la de 08:11.
 
-| `lEntra` | ¿Cubre entrada? | Sin marcar → |
-|---|---|---|
-| 07:30 (antes de `hEntrada`) | ✅ sí | ✅ CUMPLE |
-| 08:00 (= `hEntrada`) | ✅ sí | ✅ CUMPLE |
-| 08:05 | ❌ no | 🔴 **ABANDONO** |
+Si la licencia **arranca después de la tolerancia** queda un hueco sin
+justificar y la marca de entrada pasa a ser obligatoria.
+
+La licencia que **termina antes de `hEntrada`** (07:30–07:50) no toca el horario y
+no cubre nada: la entrada se exige como si no existiera. La que termina **justo**
+en `hEntrada` (07:30–08:00, la iza de bandera) sí la cubre.
+
+Horario `08:00–16:00`, tolerancia `08:10`, salida marcada a las 16:00:
+
+| Licencia | ¿Cubre entrada? | Sin marcar entrada → | Computable |
+|---|---|---|---|
+| 07:30–07:50 (antes de `hEntrada`) | ❌ no toca el horario | 🟠 SIN ENTRADA | — |
+| 07:30–08:00 (termina en `hEntrada`) | ✅ sí | ✅ CUMPLE | 8h 00m |
+| 07:30–08:05 (cruza `hEntrada`) | ✅ sí | ✅ CUMPLE | 8h 00m |
+| 08:00–09:00 (= `hEntrada`) | ✅ sí | ✅ CUMPLE | 8h 00m |
+| 08:05–09:05 (dentro de la tolerancia) | ✅ sí | ✅ CUMPLE | 8h 00m |
+| 08:10–10:00 (borde de la tolerancia) | ✅ sí | ✅ CUMPLE | 8h 00m |
+| 08:11–09:00 (pasada la tolerancia) | ❌ no | 🔴 **ABANDONO** | 7h 49m |
+
+Cuando la licencia cubre la entrada, la marca de entrada **no se mira**: si marcó a
+las 08:40 con licencia de 08:05 a 09:05 no hay atraso, porque la licencia tiene
+prioridad sobre el reloj. La salida se sigue exigiendo: sin marca de salida es 🟠
+SIN SALIDA.
 
 **Cómo se computan las horas.** El tramo licenciado se acredita siempre (recortado
 al horario). Lo que queda del horario son uno o dos tramos de trabajo, y cada uno se
@@ -225,7 +247,8 @@ acredita solo si existe la marca que lo cierra:
 ```
 licenciado = [lEntra, lSale] ∩ [hEntrada, hSalida]        ← siempre se acredita
 
-tramo previo    = [inicio,  lEntra]   si lEntra > hEntrada   ← necesita marca de ENTRADA
+tramo previo    = [hEntrada, lEntra]  si lEntra ≤ hTolerancia ← entrada cubierta: se acredita sin marca
+tramo previo    = [inicio,  lEntra]   si lEntra > hTolerancia ← necesita marca de ENTRADA
 tramo posterior = [lSale,   fin]      si lSale  < hSalida    ← necesita marca de SALIDA
 
 computable = licenciado + tramos acreditados     (tope: hTrabajadas)
@@ -237,7 +260,8 @@ que se pierde cuando falta la marca de entrada es solo el tramo previo.
 | Licencia | Marcas | licenciado | tramos | Computable | Estado |
 |---|---|---|---|---|---|
 | 08:00–11:00 | 16:56 | 3h 00m | posterior `11:00→16:00` = 5h | **8h 00m** | ✅ CUMPLE |
-| 08:05–11:00 | 16:25 | 2h 55m | previo perdido · posterior 5h | **7h 55m** | 🔴 ABANDONO |
+| 08:05–11:00 | 16:25 | 2h 55m | previo 5 min (tolerancia) · posterior 5h | **8h 00m** | ✅ CUMPLE |
+| 08:20–11:00 | 16:25 | 2h 40m | previo perdido · posterior 5h | **7h 40m** | 🔴 ABANDONO |
 | 13:00–16:00 | 08:05 | 3h 00m | previo `08:00→13:00` = 5h | **8h 00m** | ✅ CUMPLE |
 | 13:00–16:00 | — | 3h 00m | previo perdido | **3h 00m** | 🟠 SIN ENTRADA |
 | 10:00–12:00 | 08:05 · 16:30 | 2h 00m | previo 2h · posterior 4h | **8h 00m** | ✅ CUMPLE |
@@ -296,15 +320,28 @@ Casos con licencia parcial (`08:00–11:00`, única marca `16:56`):
 | Salida 16:00 | 16:56 | ✅ correcta |
 | **Total** | | ✅ **CUMPLE — 8h 00m** |
 
-Misma licencia pero desde `08:05` (no cubre `hEntrada`), única marca `16:25`:
+Misma licencia pero desde `08:05` (dentro de la tolerancia: cubre la entrada),
+única marca `16:25`:
 
 | | |
 |---|---|
-| Entrada | 🔴 **ABANDONO** — debía marcar entre 07:00 y 08:05 |
+| Entrada | ✅ cubierta por licencia (arranca antes de la tolerancia 08:10) |
+| 08:00–08:05 | 5 min, acreditados como la tolerancia |
 | Licencia 08:05–11:00 | 2h 55m |
 | 11:00–16:00 | 5h 00m |
 | Salida 16:25 | ✅ correcta |
-| Computable | **7h 55m** — déficit −5 min |
+| **Total** | ✅ **CUMPLE — 8h 00m** |
+
+Misma licencia pero desde `08:20` (pasada la tolerancia: no cubre la entrada),
+única marca `16:25`:
+
+| | |
+|---|---|
+| Entrada | 🔴 **ABANDONO** — debía marcar entre 07:00 y 08:20 |
+| Licencia 08:20–11:00 | 2h 40m |
+| 11:00–16:00 | 5h 00m |
+| Salida 16:25 | ✅ correcta |
+| Computable | **7h 40m** — déficit −20 min |
 | **ESTADO** | 🔴 **ABANDONO** |
 
 ---
