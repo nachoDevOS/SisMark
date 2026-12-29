@@ -99,6 +99,21 @@ test('«todas las que coinciden» vuelve a aplicar el filtro en el servidor', fu
         ->and($deNoviembre->fresh()->estado)->toBe(Licencia::PENDIENTE);
 });
 
+test('«todas las que coinciden» respeta el filtro de origen', function (): void {
+    $deMamore = solicitudDe('111', datos: ['origen' => Licencia::ORIGEN_MAMORE]);
+    $propia = solicitudDe('222', datos: ['origen' => Licencia::ORIGEN_PROPIO]);
+    $filtros = ['origen' => Licencia::ORIGEN_MAMORE] + filtrosDeOctubre();
+    $this->actingAs(superAdmin());
+
+    $this->get(route('licencias.list', $filtros))->assertOk()->assertSee('data-solicitudes="1"', false);
+
+    $this->patch(route('licencias.lote.aprobar'), ['todas' => 1] + $filtros)
+        ->assertSessionHas('estado', 'Se aprobaron 1 solicitud(es) (1 día(s)).');
+
+    expect($deMamore->fresh()->estado)->toBe(Licencia::APROBADO)
+        ->and($propia->fresh()->estado)->toBe(Licencia::PENDIENTE);
+});
+
 test('rechazar en lote exige motivo y lo deja en todas', function (): void {
     $primera = solicitudDe('111');
     $segunda = solicitudDe('222');

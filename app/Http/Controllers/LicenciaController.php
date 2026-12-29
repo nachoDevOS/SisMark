@@ -45,13 +45,14 @@ class LicenciaController extends Controller
         $porPagina = $this->porPagina($request);
         $estado = $this->estado($request);
         $tipo = $this->tipo($request);
+        $origen = $this->origen($request);
 
         // Por defecto, el mes en curso completo: del 1.º al último día, porque
         // una licencia se pide por adelantado y los días de fin de mes ya cuentan.
         $desde = (string) $request->query('desde', now()->startOfMonth()->toDateString());
         $hasta = (string) $request->query('hasta', now()->endOfMonth()->toDateString());
 
-        return view('licencias.index', compact('busqueda', 'porPagina', 'estado', 'tipo', 'desde', 'hasta'));
+        return view('licencias.index', compact('busqueda', 'porPagina', 'estado', 'tipo', 'origen', 'desde', 'hasta'));
     }
 
     /**
@@ -65,6 +66,7 @@ class LicenciaController extends Controller
         $porPagina = $this->porPagina($request);
         $estado = $this->estado($request);
         $tipo = $this->tipo($request);
+        $origen = $this->origen($request);
         $desde = trim((string) $request->query('desde', ''));
         $hasta = trim((string) $request->query('hasta', ''));
 
@@ -75,7 +77,7 @@ class LicenciaController extends Controller
         // Va en dos pasos —primero qué solicitudes entran, después la fila que
         // abre cada una—; ver la migración `create_licencias_table`.
         $licencias = Licencia::paginarPorSolicitud(
-            $this->filtrarListado(Licencia::query(), $busqueda, $estado, $tipo, $desde, $hasta),
+            $this->filtrarListado(Licencia::query(), $busqueda, $estado, $tipo, $origen, $desde, $hasta),
             $porPagina,
         )->withQueryString();
 
@@ -99,13 +101,13 @@ class LicenciaController extends Controller
         $lote = null;
 
         if ($request->user()?->can('Approve:Licencia')) {
-            $pendientes = $this->filtrarListado(Licencia::query()->pendientes(), $busqueda, '', $tipo, $desde, $hasta);
+            $pendientes = $this->filtrarListado(Licencia::query()->pendientes(), $busqueda, '', $tipo, $origen, $desde, $hasta);
             $lote = [
                 'solicitudes' => (int) (clone $pendientes)
                     ->selectRaw('COUNT(DISTINCT '.Licencia::CLAVE_AGRUPADORA.') as total')
                     ->value('total'),
                 'dias' => (clone $pendientes)->count(),
-                'filtros' => ['q' => $busqueda, 'estado' => $estado, 'tipo' => $tipo, 'desde' => $desde, 'hasta' => $hasta],
+                'filtros' => ['q' => $busqueda, 'estado' => $estado, 'tipo' => $tipo, 'origen' => $origen, 'desde' => $desde, 'hasta' => $hasta],
             ];
         }
 
@@ -117,12 +119,13 @@ class LicenciaController extends Controller
      * resolución en lote: «todas las que coinciden» tiene que alcanzar
      * exactamente a lo que la tabla dice que coincide.
      */
-    private function filtrarListado(Builder $query, string $busqueda, string $estado, string $tipo, string $desde, string $hasta): Builder
+    private function filtrarListado(Builder $query, string $busqueda, string $estado, string $tipo, string $origen, string $desde, string $hasta): Builder
     {
         return $query
             ->when($busqueda !== '', fn (Builder $query) => $query->buscar($busqueda))
             ->when($estado !== '', fn (Builder $query) => $query->where('estado', $estado))
             ->when($tipo !== '', fn (Builder $query) => $query->where('tipo', $tipo))
+            ->when($origen !== '', fn (Builder $query) => $query->where('origen', $origen))
             // Entra la solicitud con algún día dentro del rango; la fila que
             // la abre y el resumen siguen mostrándola entera. Sin `desde` o
             // sin `hasta`, ese extremo queda abierto.
@@ -301,13 +304,14 @@ class LicenciaController extends Controller
             'q' => trim((string) $request->validated('q')),
             'estado' => (string) $request->validated('estado'),
             'tipo' => (string) $request->validated('tipo'),
+            'origen' => (string) $request->validated('origen'),
             'desde' => (string) $request->validated('desde'),
             'hasta' => (string) $request->validated('hasta'),
         ];
 
         $pendientes = Licencia::query()->pendientes();
         $alcance = $request->boolean('todas')
-            ? $this->filtrarListado($pendientes, $filtros['q'], '', $filtros['tipo'], $filtros['desde'], $filtros['hasta'])
+            ? $this->filtrarListado($pendientes, $filtros['q'], '', $filtros['tipo'], $filtros['origen'], $filtros['desde'], $filtros['hasta'])
             : $pendientes->whereIn('id', $request->validated('solicitudes'));
 
         $solicitudes = $alcance
@@ -1201,6 +1205,17 @@ class LicenciaController extends Controller
         $tipo = trim((string) $request->query('tipo', ''));
 
         return array_key_exists($tipo, Licencia::TIPOS) ? $tipo : '';
+    }
+
+    /**
+     * Filtro de origen del listado: uno de {@see Licencia::ORIGENES}, o vacío
+     * para todos. Lo desconocido vale como vacío, por lo mismo que el estado.
+     */
+    private function origen(Request $request): string
+    {
+        $origen = trim((string) $request->query('origen', ''));
+
+        return array_key_exists($origen, Licencia::ORIGENES) ? $origen : '';
     }
 
     /**

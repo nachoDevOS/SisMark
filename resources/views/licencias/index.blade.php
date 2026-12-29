@@ -56,7 +56,18 @@
                 </select>
             </label>
 
-            {{-- Fechas, estado y tipo recién se aplican con este botón. --}}
+            {{-- Filtro de origen: por dónde entró la licencia. --}}
+            <label class="filtro">
+                Origen
+                <select id="f-origen" aria-label="Filtrar por origen de la licencia">
+                    <option value="">Todos</option>
+                    @foreach (\App\Models\Licencia::ORIGENES as $valor => $etiqueta)
+                        <option value="{{ $valor }}" @selected($origen === $valor)>{{ $etiqueta }}</option>
+                    @endforeach
+                </select>
+            </label>
+
+            {{-- Fechas, estado, tipo y origen recién se aplican con este botón. --}}
             <button type="button" id="btn-buscar" class="btn"><x-heroicon-o-magnifying-glass />Buscar</button>
         </div>
 
@@ -444,10 +455,11 @@
             const selPaginate = document.getElementById('f-paginate');
             const selEstado = document.getElementById('f-estado');
             const selTipo = document.getElementById('f-tipo');
+            const selOrigen = document.getElementById('f-origen');
             // Los que se ven en la tabla: los combos solo cuentan al apretar Buscar.
             const dateDesde = document.getElementById('f-desde');
             const dateHasta = document.getElementById('f-hasta');
-            const aplicados = { desde: dateDesde.value, hasta: dateHasta.value, estado: selEstado.value, tipo: selTipo.value };
+            const aplicados = { desde: dateDesde.value, hasta: dateHasta.value, estado: selEstado.value, tipo: selTipo.value, origen: selOrigen.value };
 
             async function cargar(page = 1, conservarSeleccion = false) {
                 const params = new URLSearchParams({
@@ -456,6 +468,7 @@
                     hasta: aplicados.hasta,
                     estado: aplicados.estado,
                     tipo: aplicados.tipo,
+                    origen: aplicados.origen,
                     por_pagina: selPaginate.value,
                     page: page,
                 });
@@ -489,6 +502,7 @@
                 aplicados.hasta = dateHasta.value;
                 aplicados.estado = selEstado.value;
                 aplicados.tipo = selTipo.value;
+                aplicados.origen = selOrigen.value;
                 cargar(1);
             });
             // La búsqueda se dispara solo con Enter: escribir no recarga la tabla.

@@ -45,6 +45,7 @@ class ResolverLoteLicenciasRequest extends FormRequest
             'desde' => ['nullable', 'date'],
             'hasta' => ['nullable', 'date'],
             'tipo' => ['nullable', Rule::in(array_keys(Licencia::TIPOS))],
+            'origen' => ['nullable', Rule::in(array_keys(Licencia::ORIGENES))],
             'estado' => ['nullable', Rule::in(Licencia::ESTADOS)],
             // Obligatoria al rechazar: cada funcionario la lee en su perfil.
             'observacion' => [$this->rechaza() ? 'required' : 'nullable', 'string', 'max:500'],
